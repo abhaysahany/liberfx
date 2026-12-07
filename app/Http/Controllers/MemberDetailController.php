@@ -668,8 +668,8 @@ class MemberDetailController extends Controller
     {
         $result['data'] = MemberDetail::find(session('USER_ID'));
         $memberid = $result['data']['memberid'];
-        $result['open_data'] = UserOrder::where('memberid', $memberid)->whereDate('created_at', date('Y-m-d'))->get();
-        $result['finish_data'] = UserOrder::where('memberid', $memberid)->whereDate('created_at', '!=', date('Y-m-d'))->get();
+        $result['open_data'] = UserOrder::where('memberid', $memberid)->where('status', 'Pending')->orderBy('created_at', 'desc')->get();
+        $result['finish_data'] = UserOrder::where('memberid', $memberid)->where('status', 'Finished')->orderBy('created_at', 'desc')->get();
         return view('member.investments.orders')->with($result);
     }
 

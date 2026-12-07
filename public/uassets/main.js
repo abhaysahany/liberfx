@@ -148,38 +148,40 @@ $(document).ready(function () {
     //Market Sell enter function
     $('#market_quantity_sell').on('input', function () {
         var quantity = parseFloat($(this).val());
-        var total_assets = parseFloat($('#total_assets').val());
+        var cPrice = parseFloat($('#coin_price').val()) || 0;
+        var wallet = parseFloat($('#user_wallet_bal').val() || $('#market_buy_range').val()) || 0;
+
         if (!quantity || quantity == '' || quantity == 0) {
             $('#market_total_sell').val('0.0000');
+            $('#sell-market-msg').html('');
+            $('#sellMarketBtn').prop('disabled', false);
         } else if (quantity < 0) {
             $('#sell-market-msg').html('** Negative value is not allowed. Please enter valid quantity');
             $('#sellMarketBtn').prop('disabled', true);
         } else {
-            if (quantity > total_assets) {
-                $('#sell-market-msg').html('** Sell Quantity can not be grater than available quantity');
+            var requiredMargin = quantity * cPrice;
+            $('#market_total_sell').val(requiredMargin.toFixed(4));
+            if (wallet > 0 && requiredMargin > wallet) {
+                $('#sell-market-msg').html('** Margin ($' + requiredMargin.toFixed(2) + ' USDT) exceeds wallet balance ($' + wallet.toFixed(2) + ')');
                 $('#sellMarketBtn').prop('disabled', true);
             } else {
                 $('#sell-market-msg').html('');
                 $('#sellMarketBtn').prop('disabled', false);
-                $('#market_total_sell').val(quantity.toFixed(4));
             }
         }
-
     });
 
     //Market Sell range enter function
     $('#market_sell_range').on('input', function () {
-        var quantity = parseFloat($(this).val());
-        var total_assets = parseFloat($('#total_assets').val());
-        if (quantity > total_assets) {
-            $('#sell-market-msg').html('** Sell Quantity can not be grater than available quantity');
-            $('#sellMarketBtn').prop('disabled', true);
-        } else {
-            $('#sell-market-msg').html('');
-            $('#sellMarketBtn').prop('disabled', false);
-            $('#market_total_sell').val(quantity.toFixed(4));
-            $('#market_quantity_sell').val(quantity.toFixed(4));
-        }
+        var percent = parseFloat($(this).val()) || 0;
+        var cPrice = parseFloat($('#coin_price').val()) || 1;
+        var wallet = parseFloat($('#user_wallet_bal').val() || $('#market_buy_range').val()) || 0;
+        var selectedAmount = (wallet * percent) / 100;
+        var quantity = cPrice > 0 ? (selectedAmount / cPrice) : 0;
 
+        $('#market_quantity_sell').val(quantity.toFixed(4));
+        $('#market_total_sell').val(selectedAmount.toFixed(4));
+        $('#sell-market-msg').html('');
+        $('#sellMarketBtn').prop('disabled', false);
     });
 });

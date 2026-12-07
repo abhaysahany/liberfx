@@ -10,7 +10,6 @@ use App\Models\LendingMonthlyReturn;
 use App\Models\MemberDetail;
 use App\Models\MonthlyBiz;
 use App\Models\RankRatio;
-use App\Models\TetoLending;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -22,6 +21,7 @@ class LendingController extends Controller
     {
         $id = session('USER_ID');
         $result['data'] = MemberDetail::find($id);
+
         return view('member.investments.lending')->with($result);
     }
 
@@ -30,11 +30,19 @@ class LendingController extends Controller
         $id = session('USER_ID');
         $result['data'] = MemberDetail::find($id);
         $result['ldata'] = LendingDetail::where('memberid', $result['data']['memberid'])->get();
+
         return view('member.investments.lending-details')->with($result);
     }
 
     public function MicroLending(Request $request)
     {
+        $microPlanActive = false; // Set to true in future when Micro Plan is live
+        if (! $microPlanActive) {
+            session()->flash('failedMsg', 'Micro Plan is currently unavailable. Start date: 01.01.2027');
+
+            return redirect()->back();
+        }
+
         $request->validate([
             'amount' => 'required',
             'pin' => 'required',
@@ -46,20 +54,24 @@ class LendingController extends Controller
         $memberid = $request->post('memberid');
         $mdata = MemberDetail::where('memberid', $memberid)->first();
         $sponsorid = $mdata->sponsorid;
-        if (!Hash::check($txn_password, $mdata->txn_password)) {
+        if (! Hash::check($txn_password, $mdata->txn_password)) {
             session()->flash('failedMsg', 'PIN do not match. Please try again');
+
             return redirect()->back();
         }
         if ($amount < 50) {
             session()->flash('failedMsg', 'Minimum investment amount is $50.');
+
             return redirect()->back();
         }
         if ($amount % 50 != 0) {
             session()->flash('failedMsg', 'Amount must be multiple of $50');
+
             return redirect()->back();
         }
         if ($amount > $mdata->p2p_wallet) {
             session()->flash('failedMsg', 'You do not have enough amount in your wallet.');
+
             return redirect()->back();
         }
 
@@ -69,7 +81,7 @@ class LendingController extends Controller
             $start_time = date('Y-m-d H:i:s', strtotime('+1day'));
         }
 
-        $qry = new LendingDetail();
+        $qry = new LendingDetail;
         $qry->start_date = $start_time;
         $qry->memberid = $memberid;
         $qry->plan = $type;
@@ -87,12 +99,13 @@ class LendingController extends Controller
         $mdata->self_invest += $amount;
         $mdata->monthly_invest += $amount;
         $mdata->save();
-        walletTransfer($memberid, $amount, 'credit', $wallet, '' . $type . ' Lending Created', 'Lending amount deducted from wallet');
+        walletTransfer($memberid, $amount, 'credit', $wallet, ''.$type.' Lending Created', 'Lending amount deducted from wallet');
         team_invest_update($sponsorid, $amount);
         monthly_invest_update($sponsorid, $amount);
         pl_downline_update($memberid);
 
         session()->flash('successMsg', 'Micro Lending created successfully.');
+
         return redirect()->back();
     }
 
@@ -109,20 +122,24 @@ class LendingController extends Controller
         $memberid = $request->post('memberid');
         $mdata = MemberDetail::where('memberid', $memberid)->first();
         $sponsorid = $mdata->sponsorid;
-        if (!Hash::check($txn_password, $mdata->txn_password)) {
+        if (! Hash::check($txn_password, $mdata->txn_password)) {
             session()->flash('failedMsg', 'PIN do not match. Please try again');
+
             return redirect()->back();
         }
         if ($amount < 100) {
             session()->flash('failedMsg', 'Minimum investment amount is $100.');
+
             return redirect()->back();
         }
         if ($amount % 100 != 0) {
             session()->flash('failedMsg', 'Amount must be multiple of $100');
+
             return redirect()->back();
         }
         if ($amount > $mdata->p2p_wallet) {
             session()->flash('failedMsg', 'You do not have enough amount in your wallet.');
+
             return redirect()->back();
         }
 
@@ -132,7 +149,7 @@ class LendingController extends Controller
             $start_time = date('Y-m-d H:i:s', strtotime('+1day'));
         }
 
-        $qry = new LendingDetail();
+        $qry = new LendingDetail;
         $qry->start_date = $start_time;
         $qry->memberid = $memberid;
         $qry->plan = $type;
@@ -150,12 +167,13 @@ class LendingController extends Controller
         $mdata->self_invest += $amount;
         $mdata->monthly_invest += $amount;
         $mdata->save();
-        walletTransfer($memberid, $amount, 'credit', $wallet, '' . $type . 'Lending Created', 'Lending amount deducted from wallet');
+        walletTransfer($memberid, $amount, 'credit', $wallet, ''.$type.'Lending Created', 'Lending amount deducted from wallet');
         team_invest_update($sponsorid, $amount);
         monthly_invest_update($sponsorid, $amount);
         pl_downline_update($memberid);
 
         session()->flash('successMsg', 'Core Lending created successfully.');
+
         return redirect()->back();
     }
 
@@ -172,20 +190,24 @@ class LendingController extends Controller
         $memberid = $request->post('memberid');
         $mdata = MemberDetail::where('memberid', $memberid)->first();
         $sponsorid = $mdata->sponsorid;
-        if (!Hash::check($txn_password, $mdata->txn_password)) {
+        if (! Hash::check($txn_password, $mdata->txn_password)) {
             session()->flash('failedMsg', 'PIN do not match. Please try again');
+
             return redirect()->back();
         }
         if ($amount < 200) {
             session()->flash('failedMsg', 'Minimum investment amount is $200.');
+
             return redirect()->back();
         }
         if ($amount % 200 != 0) {
             session()->flash('failedMsg', 'Amount must be multiple of $200');
+
             return redirect()->back();
         }
         if ($amount > $mdata->p2p_wallet) {
             session()->flash('failedMsg', 'You do not have enough amount in your wallet.');
+
             return redirect()->back();
         }
 
@@ -195,7 +217,7 @@ class LendingController extends Controller
             $start_time = date('Y-m-d H:i:s', strtotime('+1day'));
         }
 
-        $qry = new LendingDetail();
+        $qry = new LendingDetail;
         $qry->start_date = $start_time;
         $qry->memberid = $memberid;
         $qry->plan = $type;
@@ -203,8 +225,8 @@ class LendingController extends Controller
         $qry->total_duration = 0;
         $qry->interest = 10;
         $qry->lock_time = 6;
-        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date . '+180 days'));
-        ;
+        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date.'+180 days'));
+
         $qry->status = 'Active';
         $qry->save();
 
@@ -214,12 +236,13 @@ class LendingController extends Controller
         $mdata->self_invest += $amount;
         $mdata->monthly_invest += $amount;
         $mdata->save();
-        walletTransfer($memberid, $amount, 'credit', $wallet, '' . $type . 'Lending Created', 'Lending amount deducted from wallet');
+        walletTransfer($memberid, $amount, 'credit', $wallet, ''.$type.'Lending Created', 'Lending amount deducted from wallet');
         team_invest_update($sponsorid, $amount);
         monthly_invest_update($sponsorid, $amount);
         pl_downline_update($memberid);
 
         session()->flash('successMsg', 'Lime Lending created successfully.');
+
         return redirect()->back();
     }
 
@@ -236,20 +259,24 @@ class LendingController extends Controller
         $memberid = $request->post('memberid');
         $mdata = MemberDetail::where('memberid', $memberid)->first();
         $sponsorid = $mdata->sponsorid;
-        if (!Hash::check($txn_password, $mdata->txn_password)) {
+        if (! Hash::check($txn_password, $mdata->txn_password)) {
             session()->flash('failedMsg', 'PIN do not match. Please try again');
+
             return redirect()->back();
         }
         if ($amount < 300) {
             session()->flash('failedMsg', 'Minimum investment amount is $300.');
+
             return redirect()->back();
         }
         if ($amount % 300 != 0) {
             session()->flash('failedMsg', 'Amount must be multiple of $300');
+
             return redirect()->back();
         }
         if ($amount > $mdata->p2p_wallet) {
             session()->flash('failedMsg', 'You do not have enough amount in your wallet.');
+
             return redirect()->back();
         }
 
@@ -259,7 +286,7 @@ class LendingController extends Controller
             $start_time = date('Y-m-d H:i:s', strtotime('+1day'));
         }
 
-        $qry = new LendingDetail();
+        $qry = new LendingDetail;
         $qry->start_date = $start_time;
         $qry->memberid = $memberid;
         $qry->plan = $type;
@@ -267,8 +294,8 @@ class LendingController extends Controller
         $qry->total_duration = 0;
         $qry->interest = 10;
         $qry->lock_time = 12;
-        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date . '+360 days'));
-        ;
+        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date.'+360 days'));
+
         $qry->status = 'Active';
         $qry->save();
 
@@ -278,12 +305,13 @@ class LendingController extends Controller
         $mdata->self_invest += $amount;
         $mdata->monthly_invest += $amount;
         $mdata->save();
-        walletTransfer($memberid, $amount, 'credit', $wallet, '' . $type . 'Lending Created', 'Lending amount deducted from wallet');
+        walletTransfer($memberid, $amount, 'credit', $wallet, ''.$type.'Lending Created', 'Lending amount deducted from wallet');
         team_invest_update($sponsorid, $amount);
         monthly_invest_update($sponsorid, $amount);
         pl_downline_update($memberid);
 
         session()->flash('successMsg', 'Droid Lending created successfully.');
+
         return redirect()->back();
     }
 
@@ -292,6 +320,7 @@ class LendingController extends Controller
         $result['data'] = MemberDetail::find(session('USER_ID'));
         $memberid = $result['data']['memberid'];
         $result['lendata'] = LendingIncome::where([['memberid', $memberid], ['status', 'Paid']])->orderBy('id', 'desc')->get();
+
         return view('member.income.lending-income')->with($result);
     }
 
@@ -311,6 +340,7 @@ class LendingController extends Controller
         }
 
         $result['rewdata'] = MonthlyBiz::where('memberid', $memberid)->get();
+
         return view('member.income.monthly-invest')->with($result);
     }
 
@@ -318,20 +348,15 @@ class LendingController extends Controller
     {
         $id = session('USER_ID');
         $result['data'] = MemberDetail::find($id);
+
         return view('member.investments.member-lending')->with($result);
     }
 
-    public function memCoreLending()
-    {
-    }
+    public function memCoreLending() {}
 
-    public function memLimeLending()
-    {
-    }
+    public function memLimeLending() {}
 
-    public function memDroidLending()
-    {
-    }
+    public function memDroidLending() {}
 
     public function InvestBreak()
     {
@@ -339,18 +364,19 @@ class LendingController extends Controller
         $memberid = $result['data']['memberid'];
         $result['lendata'] = LendingDetail::where([['memberid', $memberid], ['status', 'Active'], ['plan', 'Core']])
             ->get()
-            ->filter(fn($lending) => $this->canBreakLending($lending))
+            ->filter(fn ($lending) => $this->canBreakLending($lending))
             ->values();
         $result['Limedata'] = LendingDetail::where([['memberid', $memberid], ['status', 'Active'], ['plan', 'Lime']])
             ->get()
-            ->filter(fn($lending) => $this->canBreakLending($lending))
+            ->filter(fn ($lending) => $this->canBreakLending($lending))
             ->values();
         $result['Droiddata'] = LendingDetail::where([['memberid', $memberid], ['status', 'Active'], ['plan', 'Droid']])
             ->get()
-            ->filter(fn($lending) => $this->canBreakLending($lending))
+            ->filter(fn ($lending) => $this->canBreakLending($lending))
             ->values();
-        $result['breakdata'] = BreakData::where([['memberid', $memberid], ['status', '!=','Requested']])->get();
+        $result['breakdata'] = BreakData::where([['memberid', $memberid], ['status', '!=', 'Requested']])->get();
         $result['deduction'] = Deduction::find(1);
+
         return view('member.investments.investment-break')->with($result);
     }
 
@@ -359,9 +385,9 @@ class LendingController extends Controller
         $result['data'] = MemberDetail::find(session('USER_ID'));
         $memberid = $result['data']['memberid'];
         $email = $result['data']['email'];
-        $name = $result['data']['first_name'] . ' ' . $result['data']['last_name'];
+        $name = $result['data']['first_name'].' '.$result['data']['last_name'];
         session()->forget('session_otp');
-        if (!session()->has('session_brkotp')) {
+        if (! session()->has('session_brkotp')) {
             $otp = rand(100000, 999999);
             $request->session()->put('session_otp', $otp);
             if ($email != '') {
@@ -369,7 +395,7 @@ class LendingController extends Controller
                     'name' => $name,
                     'email' => $email,
                     'memberid' => $memberid,
-                    'otp' => $otp
+                    'otp' => $otp,
                 ];
                 $user['to'] = $email;
                 Mail::send('member.mails.break-otp', $mailData, function ($message) use ($user) {
@@ -381,15 +407,18 @@ class LendingController extends Controller
         }
         $result['lendData'] = LendingDetail::find($id);
         $created_at = $result['lendData']['created_at'];
-        if(date('Y-m-d', strtotime($created_at)) == date('Y-m-d')){
+        if (date('Y-m-d', strtotime($created_at)) == date('Y-m-d')) {
             session()->flash('ErrorMsg', 'This lending is not available for break today.');
+
             return redirect()->to('/member/investment-break');
         }
         $result['ddata'] = Deduction::find(1);
-        if (!$result['ddata'] || !$result['ddata']->lending_break_status || !$result['lendData'] || $result['lendData']->memberid != $memberid || !$this->canBreakLending($result['lendData'])) {
+        if (! $result['ddata'] || ! $result['ddata']->lending_break_status || ! $result['lendData'] || $result['lendData']->memberid != $memberid || ! $this->canBreakLending($result['lendData'])) {
             session()->flash('ErrorMsg', 'This lending is not available for break today.');
+
             return redirect()->to('/member/investment-break');
         }
+
         return view('member.investments.lending-break-form')->with($result);
     }
 
@@ -483,7 +512,6 @@ class LendingController extends Controller
     //     return redirect()->to('/member/investment-break');
     // }
 
-
     public function LendingBroken(Request $request)
     {
         $request->validate([
@@ -495,31 +523,36 @@ class LendingController extends Controller
         $otp = $request->post('otp');
 
         $mdata = MemberDetail::find(session('USER_ID'));
-        if (!$mdata) {
+        if (! $mdata) {
             session()->flash('ErrorMsg', 'Invalid member session. Please login again.');
+
             return redirect()->back();
         }
 
         $var = LendingDetail::where([['id', $id], ['memberid', $mdata->memberid], ['status', 'Active']])->first();
-        if (!$var) {
+        if (! $var) {
             session()->flash('ErrorMsg', 'Invalid lending selected.');
+
             return redirect()->back();
         }
 
         if ($var->plan == 'Micro') {
             session()->flash('ErrorMsg', 'Lending break option is not available for Micro Plan.');
+
             return redirect()->back();
         }
 
         $deduction = Deduction::find(1);
-        if (!$deduction || !$deduction->lending_break_status) {
+        if (! $deduction || ! $deduction->lending_break_status) {
             session()->flash('ErrorMsg', 'Lending break is disabled right now.');
+
             return redirect()->back();
         }
 
         $breakWindow = $this->getLendingBreakWindow($var);
-        if (!$breakWindow['allowed']) {
-            session()->flash('ErrorMsg', 'This lending can be broken on ' . $breakWindow['next_date'] . '.');
+        if (! $breakWindow['allowed']) {
+            session()->flash('ErrorMsg', 'This lending can be broken on '.$breakWindow['next_date'].'.');
+
             return redirect()->back();
         }
 
@@ -531,16 +564,17 @@ class LendingController extends Controller
 
         if ($otp != session()->get('session_brkotp')) {
             session()->flash('ErrorMsg', 'Entered OTP does not match. Please try again');
+
             return redirect()->back();
         }
-       
+
         $var->break_status = 'Requested';
         $var->break_amount += $amount;
         $var->deduction = $deduction_amount;
         $var->broke_date = $this->getLendingInvestDate($var)->format('Y-m-d');
         $var->save();
 
-        $qry = new BreakData();
+        $qry = new BreakData;
         $qry->memberid = $memberid;
         $qry->lending_id = $var->id;
         $qry->lending_type = $var->plan;
@@ -553,9 +587,10 @@ class LendingController extends Controller
             $extension = $file->getClientOriginalExtension();
             if ($extension != 'png' && $extension != 'jpg' && $extension != 'jpeg') {
                 session()->flash('failedMsg', 'Allowed image type is jpg, jpeg, png. Please change image type');
+
                 return redirect()->back();
             }
-            $filename = 'IMG'.time() . '.' . $extension;
+            $filename = 'IMG'.time().'.'.$extension;
             $file->move(public_path('uploads'), $filename);
             $qry->identity_image = $filename;
         }
@@ -564,6 +599,7 @@ class LendingController extends Controller
         session()->forget('session_brkotp');
 
         session()->flash('successMsg', 'Investment broken request has been created and amount will be added into wallet soon.');
+
         return redirect()->to('/member/investment-break');
     }
 
@@ -611,7 +647,7 @@ class LendingController extends Controller
 
             return [
                 'allowed' => $today->gte($windowStart) && $today->lte($windowEnd),
-                'next_date' => $windowStart->format('d-m-Y') . ' to ' . $windowEnd->format('d-m-Y'),
+                'next_date' => $windowStart->format('d-m-Y').' to '.$windowEnd->format('d-m-Y'),
             ];
         }
 
@@ -652,7 +688,7 @@ class LendingController extends Controller
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
 
         $email = $result['data']['email'];
-        $name = $result['data']['first_name'] . ' ' . $result['data']['last_name'];
+        $name = $result['data']['first_name'].' '.$result['data']['last_name'];
         session()->forget('session_otp');
         $otp = rand(100000, 999999);
         session()->put('session_brkotp', $otp);
@@ -661,7 +697,7 @@ class LendingController extends Controller
                 'name' => $name,
                 'email' => $email,
                 'memberid' => $memberid,
-                'otp' => $otp
+                'otp' => $otp,
             ];
             $user['to'] = $email;
             Mail::send('member.mails.break-otp', $mailData, function ($message) use ($user) {
@@ -671,30 +707,35 @@ class LendingController extends Controller
             });
         }
         session()->flash('successMsg', 'OTP has been sent to your registered email.');
+
         return redirect()->back();
     }
 
     public function newBreakReq()
     {
         $result['breakData'] = BreakData::where('status', 'Requested')->get();
+
         return view('admin.lending-break.new-break-req')->with($result);
     }
 
     public function appBreakReq()
     {
         $result['breakData'] = BreakData::where('status', 'Approved')->get();
+
         return view('admin.lending-break.app-break-req')->with($result);
     }
 
     public function rejBreakReq()
     {
         $result['breakData'] = BreakData::where('status', 'Rejected')->get();
+
         return view('admin.lending-break.rej-break-req')->with($result);
     }
 
     public function viewImage($id)
     {
         $result['breakData'] = BreakData::where('id', $id)->first();
+
         return view('admin.lending-break.view-image')->with($result);
     }
 
@@ -728,7 +769,7 @@ class LendingController extends Controller
         $mdata->save();
 
         if ($break_amount == $invest) {
-            $sqry = LendingMonthlyReturn::where('invest_id', $lendingid)->update(['status' => 'Deactive','type'=>'Break']);
+            $sqry = LendingMonthlyReturn::where('invest_id', $lendingid)->update(['status' => 'Deactive', 'type' => 'Break']);
         } else {
             $newamount = ($invest - $break_amount) / 100 * $interest;
             $share = number_format(($newamount / 30), 4);
@@ -742,6 +783,7 @@ class LendingController extends Controller
         walletTransfer($memberid, $amount, 'debit', $wallet, 'Lending Break', 'Lending broke and amount added into main wallet');
 
         session()->flash('successMsg', 'Investment has been broken and amount added into wallet successfully.');
+
         return redirect()->back();
     }
 
@@ -768,6 +810,7 @@ class LendingController extends Controller
         $qry->save();
 
         session()->flash('successMsg', 'Investment broken request has been rejected successfully.');
+
         return redirect()->back();
     }
 }

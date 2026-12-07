@@ -30,11 +30,11 @@
                     <span class="nav-text">News</span>
                 </a>
             </li>
-            <li><a href="{{ url('/member/assets') }}" aria-expanded="false">
+            {{-- <li><a href="{{ url('/member/assets') }}" aria-expanded="false">
                     <i class="material-symbols-outlined">currency_exchange</i>
                     <span class="nav-text">Trading Pair</span>
                 </a>
-            </li>
+            </li> --}}
             <li><a href="{{ url('/member/orders') }}" aria-expanded="false">
                     <i class="material-symbols-outlined">orders</i>
                     <span class="nav-text">User Order</span>

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MemberDetailController;
 use App\Http\Controllers\TerminalController;
+use App\Http\Controllers\NewTradeController;
 use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\ChartController;
 use App\Http\Controllers\CopyController;
@@ -272,9 +273,12 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::get('/exchange/{type}/{token}', [TerminalController::class, 'exchange']);
     Route::get('/assets', [TerminalController::class, 'assets']);
     Route::post('placeLimitOrder', [TerminalController::class, 'placeLimitOrder'])->name('placeLimitOrder');
-    Route::post('placeMarketOrder', [TerminalController::class, 'placeMarketOrder'])->name('placeMarketOrder');
+    Route::post('placeMarketOrder', [NewTradeController::class, 'placeMarketOrder'])->name('placeMarketOrder');
     Route::post('sellLimitOrder', [TerminalController::class, 'sellLimitOrder'])->name('sellLimitOrder');
-    Route::post('sellMarketOrder', [TerminalController::class, 'sellMarketOrder'])->name('sellMarketOrder');
+    Route::post('sellMarketOrder', [NewTradeController::class, 'sellMarketOrder'])->name('sellMarketOrder');
+    Route::get('/close-order/{id}', [NewTradeController::class, 'closeOrder']);
+    Route::get('/order-profit-loss-live', [NewTradeController::class, 'liveProfitLoss']);
+    Route::get('/live-market-price', [NewTradeController::class, 'liveMarketPrice']);
 
     //orders View routes
     Route::get('/orders', [MemberDetailController::class, 'orders']);
@@ -442,26 +446,6 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
 // Route::get('/check', [TempController::class, 'check']);
 
 Route::get('/temp', function () {
-    // $result['name'] = 'ronak';
-    // $result['memberid'] = 'LFX123456';
-    // $result['password'] = '20060706';
-
-    // $name = 'ronak';
-    // $memberid = 'LFX123456';
-    // $password = '20060706';
-    // if ($email != '') {
-    //     $mailData = [
-    //         'name' => $name,
-    //         'memberid' => $memberid,
-    //         'password' => $password,
-    //         'email' => $email,
-    //     ];
-    //     $user['to'] = $email;
-    //     Mail::send('member.mails.forget-password-mail', $mailData, function ($message) use ($user) {
-
-    //         $message->to($user['to']);
-    //         $message->subject('Liberfx KYC Mail');
-    //     });
-    // }
-    // return view('member.mails.forget-password-mail')->with($result);
+    $coin_token = 'AVAXUSDT';
+    echo getMarketPrice($coin_token);
 });
