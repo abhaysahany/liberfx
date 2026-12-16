@@ -27,226 +27,33 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr>
-                                                <td>1</td>
-                                                <td>{{ __('1st Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '1') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '1' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>{{ __('2nd Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '2') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '2' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>3</td>
-                                                <td>{{ __('3rd Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '3') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '3' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>4</td>
-                                                <td>{{ __('4th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '4') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '4' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>5</td>
-                                                <td>{{ __('5th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '5') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '5' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>6</td>
-                                                <td>{{ __('6th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '6') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '6' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>7</td>
-                                                <td>{{ __('7th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '7') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '7' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>8</td>
-                                                <td>{{ __('8th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '8') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '8' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>9</td>
-                                                <td>{{ __('9th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '9') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '9' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>10</td>
-                                                <td>{{ __('10th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '10') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '10' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>11</td>
-                                                <td>{{ __('11th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '11') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '11' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>12</td>
-                                                <td>{{ __('12th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '12') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '12' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>13</td>
-                                                <td>{{ __('13th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '13') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '13' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>14</td>
-                                                <td>{{ __('14th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '14') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '14' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>15</td>
-                                                <td>{{ __('15th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '15') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '15' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>16</td>
-                                                <td>{{ __('16th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '16') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '16' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>17</td>
-                                                <td>{{ __('17th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '17') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '17' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>18</td>
-                                                <td>{{ __('18th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '18') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '18' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>19</td>
-                                                <td>{{ __('19th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '19') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '19' }}">View</a>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>20</td>
-                                                <td>{{ __('20th Level') }}</td>
-                                                <td>
-                                                    <div class="badge badge-pill bg-success ">
-                                                        {{ totalsingleLevel($data['memberid'], '20') }}</div>
-                                                </td>
-                                                <td><a class="btn btn-primary"
-                                                        href="{{ url('member/level-members-details') }}/{{ '20' }}">View</a>
-                                                </td>
-                                            </tr>
+                                            @for ($lvl = 1; $lvl <= ($maxLevel ?? 20); $lvl++)
+                                                @php
+                                                    $mod100 = $lvl % 100;
+                                                    if ($mod100 >= 11 && $mod100 <= 13) {
+                                                        $suffix = 'th';
+                                                    } elseif ($lvl % 10 === 1) {
+                                                        $suffix = 'st';
+                                                    } elseif ($lvl % 10 === 2) {
+                                                        $suffix = 'nd';
+                                                    } elseif ($lvl % 10 === 3) {
+                                                        $suffix = 'rd';
+                                                    } else {
+                                                        $suffix = 'th';
+                                                    }
+                                                @endphp
+                                                <tr>
+                                                    <td>{{ $lvl }}</td>
+                                                    <td>{{ __($lvl . $suffix . ' Level') }}</td>
+                                                    <td>
+                                                        <div class="badge badge-pill bg-success ">
+                                                            {{ totalsingleLevel($data['memberid'], $lvl) }}</div>
+                                                    </td>
+                                                    <td><a class="btn btn-primary"
+                                                            href="{{ url('member/level-members-details') }}/{{ $lvl }}">View</a>
+                                                    </td>
+                                                </tr>
+                                            @endfor
                                         </tbody>
                                     </table>
                                 </div>

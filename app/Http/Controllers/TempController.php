@@ -6,21 +6,21 @@ use App\Models\CopyAccount;
 use App\Models\CopyTrade;
 use App\Models\CourseDetail;
 use App\Models\LendingDetail;
+use App\Models\LendingIncome;
 use App\Models\LendingMonthlyReturn;
 use App\Models\LevelIncome;
-use App\Models\LendingIncome;
 use App\Models\LightLevelIncome;
 use App\Models\MemberDetail;
 use App\Models\MonthlyBiz;
+use App\Models\PinnacleMonthlyIncome;
 use App\Models\RankRatio;
 use App\Models\RewardIncome;
 use App\Models\RoiIncome;
 use App\Models\SummaryCopyDetail;
-use Illuminate\Http\Request;
 
 class TempController extends Controller
 {
-    //daily Command
+    // daily Command
     public function monthlyReturn()
     {
         $basics = LendingDetail::where([['status', 'Active'], ['break_status', 'Active']])->whereDay('start_date', date('d'))->get();
@@ -35,7 +35,7 @@ class TempController extends Controller
             if ($value->total_duration < $lock_time && $plan != 'Loyal') {
                 $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', '!=', 'Loyal']])->update(['status' => 'Deactive']);
 
-                $var = new LendingMonthlyReturn();
+                $var = new LendingMonthlyReturn;
                 $var->invest_id = $value['id'];
                 $var->pay_time = $value['start_date'];
                 $var->plan = $plan;
@@ -46,14 +46,14 @@ class TempController extends Controller
 
                 $qry = LendingDetail::find($value['id']);
                 $qry->total_duration += 1;
-                $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date . '+30 days'));
+                $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date.'+30 days'));
                 $qry->interest = $interest;
                 $qry->save();
             } else {
                 if ($plan == 'Core') {
                     $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', $plan]])->update(['status' => 'Deactive']);
 
-                    $var = new LendingMonthlyReturn();
+                    $var = new LendingMonthlyReturn;
                     $var->invest_id = $value['id'];
                     $var->pay_time = $value['start_date'];
                     $var->plan = $plan;
@@ -64,13 +64,13 @@ class TempController extends Controller
 
                     $qry = LendingDetail::find($value['id']);
                     $qry->total_duration += 1;
-                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date . '+30 days'));
+                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date.'+30 days'));
                     $qry->interest = $interest;
                     $qry->save();
                 } else {
                     $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', 'Loyal']])->update(['status' => 'Deactive']);
 
-                    $var = new LendingMonthlyReturn();
+                    $var = new LendingMonthlyReturn;
                     $var->invest_id = $value['id'];
                     $var->pay_time = $value['start_date'];
                     $var->plan = $plan;
@@ -81,7 +81,7 @@ class TempController extends Controller
 
                     $qry = LendingDetail::find($value['id']);
                     $qry->total_duration += 1;
-                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date . '+30 days'));
+                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date.'+30 days'));
                     $qry->interest = $interest;
                     $qry->save();
                 }
@@ -89,57 +89,11 @@ class TempController extends Controller
         }
     }
 
-
-    //daily Command
-    // public function lendingIncome()
-    // {
-    //     // if (date('D') != 'Sun') {
-    //         $time = date('H:i:s');
-    //         $incomes = LendingMonthlyReturn::where([['status', 'Active'], ['installment', '<', 30]])->get();
-    //         // $incomes = LendingMonthlyReturn::where([['memberid', 'LFX873471'], ['status', 'Active']])->get();
-    //         foreach ($incomes as $value) {
-    //             $memberid = $value->memberid;
-    //             $var = MemberDetail::where('memberid', $memberid)->first();
-    //             if ($var->status == 'Active') {
-
-    //                 $plan = $value->plan;
-    //                 $share = $value->share;
-    //                 $installment = $value->installment + 1;
-
-    //                 $qry = new LendingIncome();
-    //                 $qry->invest_id = $value['invest_id'];
-    //                 $qry->plan = $plan;
-    //                 $qry->memberid = $memberid;
-    //                 $qry->amount = $share;
-    //                 $qry->installment = $installment;
-    //                 // $qry->created_at = date('Y-06-08 H:i:s');
-    //                 $qry->save();
-
-    //                 $update = LendingMonthlyReturn::find($value['id']);
-    //                 //$update->last_pay_date = date('Y-m-d');
-    //                 $update->paid_amount += $share;
-    //                 $update->installment += 1;
-    //                 if ($installment == 30) {
-    //                     $update->status = 'Deactive';
-    //                 }
-    //                 $update->save();
-
-
-    //                 $lending_wallet = $var->lending_wallet;
-    //                 $var->lending_wallet += $share;
-    //                 $var->save();
-
-    //                 walletTransfer($memberid, $share, 'debit', $lending_wallet, 'Lending Daily Income', 'Lending Daily Income amount added into lending wallet');
-    //             }
-    //         }
-    //     // }
-    // }
-
     public function lendingIncome()
     {
         if (date('D') != 'Sun') {
             $time = date('H:i:s');
-            $incomes = LendingMonthlyReturn::where([['status', 'Active'],['memberid', 'LFX319013'],['plan', 'Lime'], ['installment', '<', 30]])->get();
+            $incomes = LendingMonthlyReturn::where([['status', 'Active'], ['installment', '<', 30]])->get();
             foreach ($incomes as $value) {
                 $memberid = $value->memberid;
                 $var = MemberDetail::where('memberid', $memberid)->first();
@@ -149,7 +103,7 @@ class TempController extends Controller
                     $share = $value->share;
                     $installment = $value->installment + 1;
 
-                    $qry = new LendingIncome();
+                    $qry = new LendingIncome;
                     $qry->invest_id = $value['invest_id'];
                     $qry->plan = $plan;
                     $qry->memberid = $memberid;
@@ -166,7 +120,6 @@ class TempController extends Controller
                     }
                     $update->save();
 
-
                     $lending_wallet = $var->lending_wallet;
                     $var->lending_wallet += $share;
                     $var->save();
@@ -176,9 +129,8 @@ class TempController extends Controller
             }
         }
     }
-    
-    
-    //daily command
+
+    // daily command
     public function LevelIncome()
     {
         $incomes = LendingMonthlyReturn::where([['status', 'Deactive'], ['level_pay', 0]])->get();
@@ -187,54 +139,58 @@ class TempController extends Controller
             $name = getName($memberid);
             $share = $value['total_amount'];
             $sponsorid = getSponsorid($memberid);
-            $limit = 21;
+            $limit = 31;
             for ($i = 1; $i < $limit; $i++) {
                 $level = $i;
-                $levelamount = levelamount($level, $share);
-
-                $direct = 2; //levelDirect($level);
 
                 if ($sponsorid != 'Root') {
                     $var = MemberDetail::where('memberid', $sponsorid)->first();
+                    if (! $var) {
+                        break;
+                    }
+
                     $status = $var->status;
                     if ($status == 'Active') {
-                        $capping = totalInvestment($sponsorid);
-                        $achieved = todaysLevelIncome($sponsorid);
-                        $balance = $capping - $achieved;
-                        if ($levelamount > $balance) {
-                            $amount = $balance;
-                        } else {
-                            $amount = $levelamount;
-                        }
-
-                        if ($amount > 0) {
-                            $insert = new LevelIncome();
-                            $insert->memberid = $sponsorid;
-                            $insert->level = $level;
-                            $insert->amount = $amount;
-                            $insert->level_id = $memberid;
-                            $insert->name = $name;
-                            $insert->trade_fee = $share;
-                            if ($var->pdownline >= $direct) {
-                                $insert->status = 'Paid';
+                        $eligibility = getLevelEligibility($var);
+                        if ($level <= $eligibility['max_level']) {
+                            $levelamount = levelamount($level, $share);
+                            $capping = totalInvestment($sponsorid);
+                            $achieved = todaysLevelIncome($sponsorid);
+                            $balance = $capping - $achieved;
+                            if ($levelamount > $balance) {
+                                $amount = $balance;
                             } else {
-                                $insert->status = 'Flushed';
+                                $amount = $levelamount;
                             }
 
-                            $insert->save();
+                            if ($amount > 0) {
+                                $insert = new LevelIncome;
+                                $insert->memberid = $sponsorid;
+                                $insert->level = $level;
+                                $insert->amount = $amount;
+                                $insert->level_id = $memberid;
+                                $insert->name = $name;
+                                $insert->trade_fee = $share;
+                                if ($eligibility['can_receive_level_income']) {
+                                    $insert->status = 'Paid';
+                                } else {
+                                    $insert->status = 'Flushed';
+                                }
 
-                            if ($var->pdownline >= $direct) {
-                                $lending_wallet = $var->lending_wallet;
-                                $var->lending_wallet += $amount;
-                                $var->save();
+                                $insert->save();
 
-                                walletTransfer($sponsorid, $amount, 'debit', $lending_wallet, 'Level Income', '' . $i . ' Level Income Amount Added into lending wallet. Payment Id-' . $insert->id);
+                                if ($eligibility['can_receive_level_income']) {
+                                    $lending_wallet = $var->lending_wallet;
+                                    $var->lending_wallet += $amount;
+                                    $var->save();
+
+                                    walletTransfer($sponsorid, $amount, 'debit', $lending_wallet, 'Level Income', ''.$i.' Level Income Amount Added into lending wallet. Payment Id-'.$insert->id);
+                                }
                             }
                         }
                     }
 
-                    $inc = MemberDetail::where('memberid', $sponsorid)->first();
-                    $sponsorid = $inc['sponsorid'];
+                    $sponsorid = $var->sponsorid;
                 } else {
                     break;
                 }
@@ -246,7 +202,134 @@ class TempController extends Controller
         }
     }
 
-    //every hour
+    /**
+     * Pinnacle Monthly Income (runs on 1st of every month):
+     * - Checks previous month's (1st to last day) total income of 3rd & 4th Pinnacle directs (2 new directs in Cycle 2+).
+     * - Pays 5% from each direct for 12 installments, then starts a new cycle requiring 2 new directs.
+     */
+    // monthly command (1st of month)
+    public function pinnacleIncomeDis()
+    {
+        // if (date('d') != '01') {
+        //     return;
+        // }
+
+        // $planCutoffDate = '2027-01-01 00:00:00';
+        // $oldUser30DayEnd = '2027-01-30 23:59:59';
+        $planCutoffDate = '2026-12-10 00:00:00';
+        $oldUser30DayEnd = '2027-01-09 23:59:59';
+
+        $today = date('Y-m-d H:i:s');
+        $fromDate = date('Y-m-01 00:00:00', strtotime('first day of last month'));
+        $toDate = date('Y-m-t 23:59:59', strtotime('first day of last month'));
+
+        $members = MemberDetail::where([['status', 'Active'], ['pdownline', '>=', 4]])->get();
+
+        foreach ($members as $value) {
+            $memberid = $value->memberid;
+            $actDate = getMemberActivationDate($value);
+
+            $cycle = 1;
+            if ($actDate < $planCutoffDate) {
+                $cycleStart = $planCutoffDate;
+            } else {
+                $cycleStart = $actDate;
+            }
+
+            while ($today >= $cycleStart) {
+                if ($cycle == 1) {
+                    if ($actDate < $planCutoffDate) {
+                        $windowEnd = $oldUser30DayEnd;
+                    } else {
+                        $windowEnd = date('Y-m-d H:i:s', strtotime($cycleStart.' +30 days'));
+                    }
+
+                    $directs = getDirectFirstLendingsInWindow($memberid, $cycleStart, $windowEnd);
+                    if ($directs->count() < 4) {
+                        break;
+                    }
+
+                    $direct3 = $directs[2];
+                    $direct4 = $directs[3];
+                } else {
+                    $windowEnd = date('Y-m-d H:i:s', strtotime($cycleStart.' +30 days'));
+
+                    $directs = getDirectFirstLendingsInWindow($memberid, $cycleStart, $windowEnd);
+                    if ($directs->count() < 2) {
+                        break;
+                    }
+
+                    $direct3 = $directs[0];
+                    $direct4 = $directs[1];
+                }
+
+                $maxInstallment = PinnacleMonthlyIncome::where([
+                    ['memberid', $memberid],
+                    ['cycle', $cycle],
+                ])->max('installment') ?? 0;
+
+                if ($maxInstallment >= 12) {
+                    $lastToDate = PinnacleMonthlyIncome::where([
+                        ['memberid', $memberid],
+                        ['cycle', $cycle],
+                        ['installment', 12],
+                    ])->value('to_date');
+
+                    $cycleStart = date('Y-m-01 00:00:00', strtotime($lastToDate.' +1 day'));
+                    $cycle += 1;
+
+                    continue;
+                }
+
+                $qualifiedAt = $direct4->created_at;
+                if ($toDate < $qualifiedAt) {
+                    break;
+                }
+
+                $pinnacleDirects = [$direct3, $direct4];
+                $installment = $maxInstallment + 1;
+
+                foreach ($pinnacleDirects as $dir) {
+                    $checkMonth = PinnacleMonthlyIncome::where([
+                        ['memberid', $memberid],
+                        ['direct_memberid', $dir->memberid],
+                        ['cycle', $cycle],
+                        ['from_date', $fromDate],
+                    ])->count();
+
+                    if ($checkMonth == 0) {
+                        $dirIncome = getMemberIncomeBetween($dir->memberid, $fromDate, $toDate);
+                        $amount = $dirIncome / 100 * 5;
+                        if ($amount > 0) {
+                            $insert = new PinnacleMonthlyIncome;
+                            $insert->memberid = $memberid;
+                            $insert->direct_memberid = $dir->memberid;
+                            $insert->cycle = $cycle;
+                            $insert->installment = $installment;
+                            $insert->direct_income = $dirIncome;
+                            $insert->rate = 5;
+                            $insert->amount = $amount;
+                            $insert->from_date = $fromDate;
+                            $insert->to_date = $toDate;
+                            $insert->status = 'Paid';
+                            $insert->save();
+
+                            $qry = MemberDetail::where('memberid', $memberid)->first();
+                            $lending_wallet = $qry->lending_wallet;
+                            $qry->lending_wallet += $amount;
+                            $qry->save();
+
+                            walletTransfer($memberid, $amount, 'debit', $lending_wallet, 'Pinnacle Monthly Income', 'Pinnacle Cycle '.$cycle.' Month '.$installment.' Income Added into lending wallet. Payment Id-'.$insert->id);
+                        }
+                    }
+                }
+
+                break;
+            }
+        }
+    }
+
+    // every hour
     public function llstatusGen()
     {
         $members = MemberDetail::where([['status', 'Active'], ['pdownline', '>', 0]])->get();
@@ -311,7 +394,7 @@ class TempController extends Controller
             $count = LightLevelIncome::where([['memberid', $memberid], ['level', $llstatus]])->count();
             if ($count < 6) {
                 $amount = getLightLevelAmount($llstatus);
-                $var = new LightLevelIncome();
+                $var = new LightLevelIncome;
                 $var->memberid = $memberid;
                 $var->installment = $count + 1;
                 $var->amount = $amount;
@@ -329,14 +412,13 @@ class TempController extends Controller
         }
     }
 
-
-    //daily command
+    // daily command
     public function renewLendingDetail()
     {
         $basics = LendingDetail::where([['status', 'Active'], ['plan', '!=', 'Core'], ['close_date', '<', date('Y-m-d')]])->get();
         count($basics);
         foreach ($basics as $value) {
-            $renewDate = date('Y-m-d', strtotime($value->close_date . '+7days'));
+            $renewDate = date('Y-m-d', strtotime($value->close_date.'+7days'));
             if ($renewDate == date('Y-m-d')) {
 
                 $memberid = $value->memberid;
@@ -345,7 +427,7 @@ class TempController extends Controller
                 $interest = $value->interest;
 
                 if ($plan == 'Lime' && $interest < 17.5 || $plan == 'Droid' && $interest < 19) {
-                    $qry = new LendingDetail();
+                    $qry = new LendingDetail;
                     $qry->start_date = date('Y-m-d H:i:s', strtotime('+ 1 day'));
                     $qry->memberid = $memberid;
                     $qry->plan = $plan;
@@ -355,11 +437,11 @@ class TempController extends Controller
                     if ($plan == 'Lime') {
                         $qry->interest = $interest + 1.5;
                         $qry->lock_time = 6;
-                        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date . '+180 days'));
+                        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date.'+180 days'));
                     } elseif ($plan == 'Droid') {
                         $qry->interest = $interest + 3;
                         $qry->lock_time = 12;
-                        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date . '+360 days'));
+                        $qry->close_date = date('Y-m-d H:i:s', strtotime($qry->start_date.'+360 days'));
                     }
                     $qry->status = 'Active';
                     $qry->save();
@@ -388,7 +470,7 @@ class TempController extends Controller
             $amount = $value->amount / 100 * $interest;
             $memberid = $value->memberid;
 
-            $insert = new RoiIncome();
+            $insert = new RoiIncome;
             $insert->memberid = $memberid;
             $insert->course = $value->course;
             $insert->amount = $amount;
@@ -415,14 +497,14 @@ class TempController extends Controller
         }
     }
 
-    //daily command
+    // daily command
     public function rewardRankGeneration()
     {
         ini_set('max_execution_time', 600);
         $ratio = RankRatio::find(1);
         $first_ratio = $ratio->first;
         $rest_ratio = $ratio->rest;
-        //Rank Generation
+        // Rank Generation
         $members = MemberDetail::where([['status', 'Active'], ['pdownline', '>=', 2]])->get();
         foreach ($members as $value) {
             $memberid = $value['memberid'];
@@ -479,7 +561,7 @@ class TempController extends Controller
 
                 $var = MemberDetail::find($value['id']);
                 $var->rank = $rank;
-                if ($var->rank_date == NULL) {
+                if ($var->rank_date == null) {
                     $var->rank_date = date('Y-m-d');
                 }
                 $var->save();
@@ -487,7 +569,7 @@ class TempController extends Controller
         }
     }
 
-    //monthly command
+    // monthly command
     public function rewardIncomeIssue()
     {
         $members = MemberDetail::where([['status', 'Active'], ['rank', '!=', 'Basic'], ['rank_date', '!=', date('Y-m-d')]])->whereDay('rank_date', date('d'))->get();
@@ -505,7 +587,7 @@ class TempController extends Controller
             }
             if ($capping > 0 && $amount > 0) {
 
-                $var = new RewardIncome();
+                $var = new RewardIncome;
                 $var->memberid = $memberid;
                 $var->rank = $rank;
                 $var->month = date('M');
@@ -550,7 +632,7 @@ class TempController extends Controller
                 $total_loss = $loss;
             }
 
-            $var = new SummaryCopyDetail();
+            $var = new SummaryCopyDetail;
             $var->memberid = $memberid;
             $var->start_date = $first;
             $var->end_date = $last;
@@ -589,7 +671,7 @@ class TempController extends Controller
                     $result['rest_biz'] = 0;
                 }
 
-                $qry = new MonthlyBiz();
+                $qry = new MonthlyBiz;
                 $qry->memberid = $memberid;
                 $qry->year = date('Y');
                 $qry->month = date('M', strtotime('-1 months'));
@@ -601,7 +683,7 @@ class TempController extends Controller
             }
         }
     }
-    
+
     // public function check()
     // {
     //     $oldLend = LendingMonthlyReturn::where([['memberid','LFX541391'],['status', 'Active'], ['plan', '!=', 'Loyal']])->update(['status' => 'Deactive']);

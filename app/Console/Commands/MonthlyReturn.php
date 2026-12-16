@@ -34,10 +34,10 @@ class MonthlyReturn extends Command
             $lock_time = $value->lock_time;
             $interest = $value->interest;
             $amount = $value->amount / 100 * $value->interest;
-            $share = number_format($amount / 30, 4);
+            $share = number_format($amount / 30, 4, '.', '');
 
             if ($value->total_duration < $lock_time && ($plan != 'Loyal' && $plan != 'Core')) {
-                $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', '!=', 'Loyal'], ['plan', '!=', 'Core'], ['plan', '!=', 'Droid']])->update(['status' => 'Deactive']);
+                $oldLend = LendingMonthlyReturn::where([['invest_id', $value['id']], ['status', 'Active'], ['plan', '!=', 'Loyal'], ['plan', '!=', 'Core'], ['plan', '!=', 'Droid']])->update(['status' => 'Deactive']);
 
                 $var = new LendingMonthlyReturn;
                 $var->invest_id = $value['id'];
@@ -55,7 +55,7 @@ class MonthlyReturn extends Command
                 $qry->save();
             } else {
                 if ($plan == 'Core' || $plan == 'Micro') {
-                    $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', $plan]])->update(['status' => 'Deactive']);
+                    $oldLend = LendingMonthlyReturn::where([['invest_id', $value['id']], ['status', 'Active']])->update(['status' => 'Deactive']);
 
                     $var = new LendingMonthlyReturn;
                     $var->invest_id = $value['id'];
@@ -72,7 +72,7 @@ class MonthlyReturn extends Command
                     $qry->interest = $interest;
                     $qry->save();
                 } else {
-                    $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', 'Loyal']])->update(['status' => 'Deactive']);
+                    $oldLend = LendingMonthlyReturn::where([['invest_id', $value['id']], ['status', 'Active']])->update(['status' => 'Deactive']);
 
                     $var = new LendingMonthlyReturn;
                     $var->invest_id = $value['id'];

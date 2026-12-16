@@ -1040,6 +1040,42 @@
                                     </div>
                                 </a>
                             </div>
+                            <div class="col-xl-6 col-lg-6 col-sm-6">
+                                <a href="{{ url('/member/income/pinnacle-referral-incomes') }}">
+                                    <div class="widget-stat card">
+                                        <div class="card-body p-4">
+                                            <h4 class="card-title">Pinnacle Referral Income</h4>
+                                            <h3>$
+                                                {{ totalPinnacleReferralIncome($data['memberid']) }}
+                                            </h3>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar progress-animated bg-primary"
+                                                    style="width: 60%">
+                                                </div>
+                                            </div>
+                                            <small>Total Pinnacle Referral Income</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-xl-6 col-lg-6 col-sm-6">
+                                <a href="{{ url('/member/income/pinnacle-monthly-incomes') }}">
+                                    <div class="widget-stat card">
+                                        <div class="card-body p-4">
+                                            <h4 class="card-title">Pinnacle Monthly Income</h4>
+                                            <h3>$
+                                                {{ totalPinnacleMonthlyIncome($data['memberid']) }}
+                                            </h3>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar progress-animated bg-success"
+                                                    style="width: 60%">
+                                                </div>
+                                            </div>
+                                            <small>Total Pinnacle Monthly Income</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
 
                         </div>
                         <div class="row g-3 mb-3 justify-content-center">

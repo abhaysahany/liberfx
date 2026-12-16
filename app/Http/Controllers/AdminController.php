@@ -28,6 +28,8 @@ use App\Models\LendingDetail;
 use App\Models\LendingIncome;
 use App\Models\LevelIncome;
 use App\Models\LightLevelIncome;
+use App\Models\PinnacleMonthlyIncome;
+use App\Models\PinnacleReferralIncome;
 use App\Models\RewardIncome;
 use App\Models\NewsData;
 use App\Models\RoiIncome;
@@ -755,6 +757,18 @@ class AdminController extends Controller
         return view('admin.income.light-level-incomes')->with($result);
     }
 
+    public function pinnacleReferralIncomes()
+    {
+        $result['data'] = PinnacleReferralIncome::orderBy('id', 'desc')->get();
+        return view('admin.income.pinnacle-referral-incomes')->with($result);
+    }
+
+    public function pinnacleMonthlyIncomes()
+    {
+        $result['data'] = PinnacleMonthlyIncome::orderBy('id', 'desc')->get();
+        return view('admin.income.pinnacle-monthly-incomes')->with($result);
+    }
+
 
 
     public function paymentHistory()
@@ -1034,6 +1048,30 @@ class AdminController extends Controller
 
     public function levelStat()
     {
+        $extraLevels = [
+            21 => 0.5,
+            22 => 0.4,
+            23 => 0.3,
+            24 => 0.2,
+            25 => 0.1,
+            26 => 0.05,
+            27 => 0.04,
+            28 => 0.03,
+            29 => 0.02,
+            30 => 0.01,
+        ];
+
+        foreach ($extraLevels as $lvl => $share) {
+            $exists = LevelStats::where('level', $lvl)->exists();
+            if (! $exists) {
+                $stat = new LevelStats();
+                $stat->level = $lvl;
+                $stat->share = $share;
+                $stat->direct = 2;
+                $stat->save();
+            }
+        }
+
         $result['data'] = LevelStats::orderBy('level', 'asc')->get();
         return view('admin.level-stats')->with($result);
     }
