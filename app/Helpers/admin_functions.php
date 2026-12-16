@@ -5,6 +5,8 @@ use App\Models\LendingDetail;
 use App\Models\LendingIncome;
 use App\Models\LevelIncome;
 use App\Models\MemberDetail;
+use App\Models\PinnacleMonthlyIncome;
+use App\Models\PinnacleReferralIncome;
 use App\Models\RewardIncome;
 use App\Models\SupportTicket;
 use App\Models\TetoIncome;
@@ -188,6 +190,16 @@ function totalRewardIn()
 {
     $sum = RewardIncome::where([['status', '!=', 'Flushed']])->sum('amount');
     return $sum;
+}
+
+function totalPinnacleReferralIn()
+{
+    return PinnacleReferralIncome::where('status', '!=', 'Flushed')->sum('amount');
+}
+
+function totalPinnacleMonthlyIn()
+{
+    return PinnacleMonthlyIncome::where('status', '!=', 'Flushed')->sum('amount');
 }
 
 function totalgrossAmount()

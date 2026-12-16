@@ -40,7 +40,7 @@ class LendingIncomeDis extends Command
                     $share = $value->share;
                     $installment = $value->installment + 1;
 
-                    $qry = new LendingIncome();
+                    $qry = new LendingIncome;
                     $qry->invest_id = $value['invest_id'];
                     $qry->plan = $plan;
                     $qry->memberid = $memberid;
@@ -56,7 +56,6 @@ class LendingIncomeDis extends Command
                         $update->status = 'Deactive';
                     }
                     $update->save();
-
 
                     $lending_wallet = $var->lending_wallet;
                     $var->lending_wallet += $share;

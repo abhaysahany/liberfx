@@ -34,12 +34,12 @@ class MonthlyReturn extends Command
             $lock_time = $value->lock_time;
             $interest = $value->interest;
             $amount = $value->amount / 100 * $value->interest;
-            $share = number_format($amount / 30, 4);
+            $share = number_format($amount / 30, 4, '.', '');
 
-            if ($value->total_duration < $lock_time && $plan != 'Loyal') {
-                $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', '!=', 'Loyal']])->update(['status' => 'Deactive']);
+            if ($value->total_duration < $lock_time && ($plan != 'Loyal' && $plan != 'Core')) {
+                $oldLend = LendingMonthlyReturn::where([['invest_id', $value['id']], ['status', 'Active'], ['plan', '!=', 'Loyal'], ['plan', '!=', 'Core'], ['plan', '!=', 'Droid']])->update(['status' => 'Deactive']);
 
-                $var = new LendingMonthlyReturn();
+                $var = new LendingMonthlyReturn;
                 $var->invest_id = $value['id'];
                 $var->pay_time = $value['start_date'];
                 $var->plan = $plan;
@@ -50,14 +50,14 @@ class MonthlyReturn extends Command
 
                 $qry = LendingDetail::find($value['id']);
                 $qry->total_duration += 1;
-                $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date . '+30 days'));
+                $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date.'+30 days'));
                 $qry->interest = $interest;
                 $qry->save();
             } else {
                 if ($plan == 'Core' || $plan == 'Micro') {
-                    $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', $plan]])->update(['status' => 'Deactive']);
+                    $oldLend = LendingMonthlyReturn::where([['invest_id', $value['id']], ['status', 'Active']])->update(['status' => 'Deactive']);
 
-                    $var = new LendingMonthlyReturn();
+                    $var = new LendingMonthlyReturn;
                     $var->invest_id = $value['id'];
                     $var->pay_time = $value['start_date'];
                     $var->plan = $plan;
@@ -68,13 +68,13 @@ class MonthlyReturn extends Command
 
                     $qry = LendingDetail::find($value['id']);
                     $qry->total_duration += 1;
-                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date . '+30 days'));
+                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date.'+30 days'));
                     $qry->interest = $interest;
                     $qry->save();
                 } else {
-                    $oldLend = LendingMonthlyReturn::where([['memberid', $memberid], ['status', 'Active'], ['plan', 'Loyal']])->update(['status' => 'Deactive']);
+                    $oldLend = LendingMonthlyReturn::where([['invest_id', $value['id']], ['status', 'Active']])->update(['status' => 'Deactive']);
 
-                    $var = new LendingMonthlyReturn();
+                    $var = new LendingMonthlyReturn;
                     $var->invest_id = $value['id'];
                     $var->pay_time = $value['start_date'];
                     $var->plan = $plan;
@@ -85,7 +85,7 @@ class MonthlyReturn extends Command
 
                     $qry = LendingDetail::find($value['id']);
                     $qry->total_duration += 1;
-                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date . '+30 days'));
+                    $qry->start_date = date('Y-m-d H:i:s', strtotime($value->start_date.'+30 days'));
                     $qry->interest = $interest;
                     $qry->save();
                 }

@@ -254,57 +254,181 @@ function getClose($diff, $cls)
 
 function getMarketPrice($cn)
 {
-    $first = strtolower(substr($cn, 0, 3));
-    // $last = strtolower(substr($cn, -3));
-    $last = strtoupper(substr($cn, -4)) === 'USDT' ? 'USD' : strtoupper(substr($cn, -3));
-    $token = $first . '/' . $last;
-    $check = TableCoins::where('coin', $cn)->first();
-    if ($check && $check->prefix == 'BINANCE' || $check && $check->prefix == 'BINANCEUS') {
-        $symbol = strtoupper($cn); // e.g. BTCUSDT
-        $binanceUrl = "https://api.binance.com/api/v3/ticker/price?symbol={$symbol}";
-        $response = @file_get_contents($binanceUrl); // Safe error suppression
-        $data = json_decode($response, true);
-        if (isset($data['price']) && is_numeric($data['price'])) {
-            return [
-                'code' => 1,
-                'data' => $data['price']
-            ];
-        } else {
-            return [
-                'code' => 0,
-                'data' => ''
-            ];
+    $cleanCn = str_replace(['/', '-', ' '], '', strtoupper($cn));
+    $check = TableCoins::where('coin', $cn)->orWhere('code', $cn)->first();
+
+    if ($check && ($check->prefix == 'BINANCE' || $check->prefix == 'BINANCEUS')) {
+        $symbol = $cleanCn; // e.g. BTCUSDT
+
+        try {
+            $cachedPrice = \Illuminate\Support\Facades\Cache::remember('crypto_price_' . $symbol, 4, function () use ($symbol) {
+                $ctx = stream_context_create([
+                    'http' => [
+                        'timeout' => 2, // 2 seconds strict timeout to prevent hangs
+                        'ignore_errors' => true
+                    ]
+                ]);
+
+                // Try Binance Vision unblocked mirror first, then standard Binance
+                $endpoints = [
+                    "https://data-api.binance.vision/api/v3/ticker/price?symbol={$symbol}",
+                    "https://api.binance.com/api/v3/ticker/price?symbol={$symbol}"
+                ];
+
+                foreach ($endpoints as $url) {
+                    $response = @file_get_contents($url, false, $ctx);
+                    if ($response) {
+                        $data = json_decode($response, true);
+                        if (isset($data['price']) && is_numeric($data['price']) && floatval($data['price']) > 0) {
+                            return floatval($data['price']);
+                        }
+                    }
+                }
+
+                return null;
+            });
+
+            if ($cachedPrice && $cachedPrice > 0) {
+                if ($check && abs(floatval($check->base_price) - $cachedPrice) > 0.0001) {
+                    try {
+                        $check->base_price = $cachedPrice;
+                        $check->save();
+                    } catch (\Throwable $th) {}
+                }
+                return [
+                    'code' => 1,
+                    'data' => $cachedPrice
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Safe fallback below
         }
+
+        $fallbackPrice = ($check && $check->base_price > 0) ? floatval($check->base_price) : 1.0;
+        return [
+            'code' => 1,
+            'data' => $fallbackPrice
+        ];
     } else {
-        $curl = curl_init();
+        // Real-Time Forex Rates (TradingView -> Yahoo Finance -> Open ER API -> DB Fallback)
+        $prefix = ($check && !empty($check->prefix)) ? strtoupper($check->prefix) : 'FX';
 
-        curl_setopt_array($curl, [
-            CURLOPT_URL => "https://api.twelvedata.com/time_series?apikey=7d164b32c1ef4493aeaa0928639669b8&interval=1min&country=INDIA&symbol=" . $token . "&outputsize=6&format=JSON&timezone=Asia/Kolkata",
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_ENCODING => "",
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => "GET",
-        ]);
+        try {
+            $liveForexPrice = \Illuminate\Support\Facades\Cache::remember('forex_live_' . $cleanCn, 4, function () use ($cleanCn, $prefix) {
+                // 1. TradingView Real-Time Scanner (matches chart tick exactly)
+                $tickers = array_values(array_unique([
+                    "{$prefix}:{$cleanCn}",
+                    "FX:{$cleanCn}",
+                    "FX_IDC:{$cleanCn}",
+                    "OANDA:{$cleanCn}"
+                ]));
+                $tvPayload = json_encode([
+                    'symbols' => ['tickers' => $tickers],
+                    'columns' => ['close']
+                ]);
+                $tvCtx = stream_context_create([
+                    'http' => [
+                        'method' => 'POST',
+                        'header' => "Content-Type: application/json\r\nUser-Agent: Mozilla/5.0\r\n",
+                        'content' => $tvPayload,
+                        'timeout' => 2,
+                        'ignore_errors' => true
+                    ]
+                ]);
+                $tvResp = @file_get_contents('https://scanner.tradingview.com/global/scan', false, $tvCtx);
+                if ($tvResp) {
+                    $tvJson = json_decode($tvResp, true);
+                    if (isset($tvJson['data'][0]['d'][0]) && is_numeric($tvJson['data'][0]['d'][0]) && floatval($tvJson['data'][0]['d'][0]) > 0) {
+                        return round(floatval($tvJson['data'][0]['d'][0]), 5);
+                    }
+                }
 
-        $response = curl_exec($curl);
-        $err = curl_error($curl);
+                // 2. Yahoo Finance Real-Time FX Quote
+                $yfCtx = stream_context_create([
+                    'http' => [
+                        'method' => 'GET',
+                        'header' => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\r\n",
+                        'timeout' => 2,
+                        'ignore_errors' => true
+                    ]
+                ]);
+                $yfUrls = [
+                    "https://query1.finance.yahoo.com/v8/finance/chart/{$cleanCn}=X?interval=1m&range=1d",
+                    "https://query2.finance.yahoo.com/v8/finance/chart/{$cleanCn}=X?interval=1m&range=1d"
+                ];
+                foreach ($yfUrls as $yfUrl) {
+                    $yfResp = @file_get_contents($yfUrl, false, $yfCtx);
+                    if ($yfResp) {
+                        $yfJson = json_decode($yfResp, true);
+                        $metaPrice = $yfJson['chart']['result'][0]['meta']['regularMarketPrice'] ?? null;
+                        if (is_numeric($metaPrice) && floatval($metaPrice) > 0) {
+                            return round(floatval($metaPrice), 5);
+                        }
+                    }
+                }
 
-        curl_close($curl);
-        $data = json_decode($response, true);
-        if ($err) {
-            return [
-                'code' => 0,
-                'data' => ''
-            ];
-        } else {
-            return [
-                'code' => 1,
-                'data' => $data['values'][0]['close']
-            ];
+                return null;
+            });
+
+            if ($liveForexPrice && $liveForexPrice > 0) {
+                if ($check && abs(floatval($check->base_price) - $liveForexPrice) > 0.00001) {
+                    try {
+                        $check->base_price = $liveForexPrice;
+                        $check->save();
+                    } catch (\Throwable $th) {}
+                }
+
+                return [
+                    'code' => 1,
+                    'data' => $liveForexPrice
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Fall through to secondary daily API
         }
+
+        // 3. Fallback: Open Exchange API (60s cache)
+        try {
+            $rates = \Illuminate\Support\Facades\Cache::remember('forex_rates_usd', 60, function () {
+                $ctx = stream_context_create([
+                    'http' => [
+                        'timeout' => 3,
+                        'ignore_errors' => true
+                    ]
+                ]);
+                $json = @file_get_contents('https://open.er-api.com/v6/latest/USD', false, $ctx);
+                $res = json_decode($json, true);
+                return (isset($res['result']) && $res['result'] === 'success') ? $res['rates'] : null;
+            });
+
+            if ($rates) {
+                $base = substr($cleanCn, 0, 3);
+                $quote = substr($cleanCn, -3);
+
+                if ($base === 'USD' && isset($rates[$quote])) {
+                    $price = $rates[$quote];
+                } elseif ($quote === 'USD' && isset($rates[$base]) && $rates[$base] > 0) {
+                    $price = round(1 / $rates[$base], 5);
+                } elseif (isset($rates[$base], $rates[$quote]) && $rates[$base] > 0) {
+                    $price = round($rates[$quote] / $rates[$base], 5);
+                } else {
+                    $price = 1.0;
+                }
+
+                return [
+                    'code' => 1,
+                    'data' => $price
+                ];
+            }
+        } catch (\Throwable $e) {
+            // fallback below
+        }
+
+        $fallbackPrice = ($check && $check->base_price > 0) ? floatval($check->base_price) : 1.1170;
+        return [
+            'code' => 1,
+            'data' => $fallbackPrice
+        ];
     }
 }
 

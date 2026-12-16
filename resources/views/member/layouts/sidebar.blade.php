@@ -20,6 +20,15 @@
                     <span class="nav-text">Exchange</span>
                 </a>
             </li>
+            <li><a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
+                    <i class="material-symbols-outlined">workspace_premium</i>
+                    <span class="nav-text">Pinnacle Section</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url('/member/prime-yield') }}">Prime Yield</a></li>
+                    <li><a href="{{ url('/member/pinnacle-programme') }}">Pinnacle Programe</a></li>
+                </ul>
+            </li>
             {{-- <li><a href="{{ url('/member/exchange') }}/{{ $token }}" aria-expanded="false">
                     <i class="material-symbols-outlined">currency_exchange</i>
                     <span class="nav-text">Trade</span>
@@ -30,11 +39,11 @@
                     <span class="nav-text">News</span>
                 </a>
             </li>
-            <li><a href="{{ url('/member/assets') }}" aria-expanded="false">
+            {{-- <li><a href="{{ url('/member/assets') }}" aria-expanded="false">
                     <i class="material-symbols-outlined">currency_exchange</i>
                     <span class="nav-text">Trading Pair</span>
                 </a>
-            </li>
+            </li> --}}
             <li><a href="{{ url('/member/orders') }}" aria-expanded="false">
                     <i class="material-symbols-outlined">orders</i>
                     <span class="nav-text">User Order</span>
@@ -129,6 +138,8 @@
                     <li><a href="{{ url('member/income/lending-incomes') }}">Lending Income</a></li>
                     <li><a href="{{ url('member/income/light-lev-incomes') }}">Light Level Income</a>
                     </li>
+                    <li><a href="{{ url('member/income/pinnacle-referral-incomes') }}">Pinnacle Referral Income</a></li>
+                    <li><a href="{{ url('member/income/pinnacle-monthly-incomes') }}">Pinnacle Monthly Income</a></li>
                     <li><a href="{{ url('member/income/monthly-invest') }}">Team Business</a></li>
                 </ul>
             </li>

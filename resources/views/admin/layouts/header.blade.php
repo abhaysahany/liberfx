@@ -348,6 +348,12 @@
                                 <li>
                                     <a href="{{ url('admin/income/reward-incomes') }}">Reward Income</a>
                                 </li>
+                                <li>
+                                    <a href="{{ url('admin/income/pinnacle-referral-incomes') }}">Pinnacle Referral Income</a>
+                                </li>
+                                <li>
+                                    <a href="{{ url('admin/income/pinnacle-monthly-incomes') }}">Pinnacle Monthly Income</a>
+                                </li>
                             </ul>
                         </div>
                     </li>

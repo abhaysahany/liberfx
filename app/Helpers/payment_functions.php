@@ -1,16 +1,20 @@
 <?php
 
+use App\Models\Deduction;
 use App\Models\DirectIncome;
+use App\Models\LendingDetail;
 use App\Models\LevelStat;
+use App\Models\MemberDetail;
+use App\Models\PinnacleMonthlyIncome;
+use App\Models\PinnacleReferralIncome;
 use App\Models\UserAsset;
 use App\Models\WalletTransfer;
-use App\Models\MemberDetail;
-use App\Models\Deduction;
+use Carbon\Carbon;
 
 function walletTransfer($memberid, $amount, $type, $wallet, $walletType, $text)
 {
     if ($type == 'debit') {
-        $ins = new WalletTransfer();
+        $ins = new WalletTransfer;
         $ins->memberid = $memberid;
         $ins->walletType = $walletType;
         $ins->debit = $amount;
@@ -18,7 +22,7 @@ function walletTransfer($memberid, $amount, $type, $wallet, $walletType, $text)
         $ins->particular = $text;
         $ins->save();
     } elseif ($type == 'credit') {
-        $ins = new WalletTransfer();
+        $ins = new WalletTransfer;
         $ins->memberid = $memberid;
         $ins->walletType = $walletType;
         $ins->credit = $amount;
@@ -35,7 +39,7 @@ function directIncome($sponsorid, $fee, $memberid)
         $var = MemberDetail::where('memberid', $sponsorid)->first();
         $status = $var->status;
         if ($status == 'Active') {
-            $qry  = new DirectIncome();
+            $qry = new DirectIncome;
             $qry->memberid = $sponsorid;
             $qry->amount = $fee / 100 * 30;
             $qry->fee = $fee;
@@ -43,7 +47,7 @@ function directIncome($sponsorid, $fee, $memberid)
             $qry->trade_memberid = $memberid;
             $qry->save();
 
-            $share =  $fee / 100 * 30;
+            $share = $fee / 100 * 30;
 
             $wallet = $var->exng_wallet;
             $var->exng_wallet += $share;
@@ -57,8 +61,9 @@ function directIncome($sponsorid, $fee, $memberid)
 function levelamount($level, $share)
 {
     $qry = LevelStat::where('level', $level)->first();
-    $rate = $qry->share;
+    $rate = $qry ? $qry->share : 0;
     $amount = $share / 100 * $rate;
+
     return $amount;
 }
 
@@ -66,12 +71,14 @@ function levelDirect($level)
 {
     $qry = LevelStat::where('level', $level)->first();
     $direct = $qry->direct;
+
     return $direct;
 }
 
 function getTotalInvesment($memberid)
 {
     $var = UserAsset::where('memberid', $memberid)->sum('total_value');
+
     return number_format($var, 4);
 }
 
@@ -142,6 +149,7 @@ function monthly_deinvest_update($sponsorid, $amount)
 function totalTeamInvest($memberid)
 {
     $query = MemberDetail::where('sponsorid', $memberid)->sum('team_invest');
+
     return $query;
 }
 
@@ -188,6 +196,7 @@ function getRewardAmount($rank)
     } elseif ($rank == 'Universe Club') {
         $amount = 30000;
     }
+
     return $amount;
 }
 
@@ -236,6 +245,7 @@ function setRankCode($rank)
     } elseif ($rank == 'MD') {
         $code = 21;
     }
+
     return $code;
 }
 
@@ -286,11 +296,10 @@ function getLightLevelAmount($llstatus)
     return $amount;
 }
 
-
 function p2pwalletTransfer($memberid, $amount, $type, $p2pwallet, $walletType, $text)
 {
     if ($type == 'debit') {
-        $ins = new WalletTransfer();
+        $ins = new WalletTransfer;
         $ins->memberid = $memberid;
         $ins->walletType = $walletType;
         $ins->debit = $amount;
@@ -298,7 +307,7 @@ function p2pwalletTransfer($memberid, $amount, $type, $p2pwallet, $walletType, $
         $ins->particular = $text;
         $ins->save();
     } elseif ($type == 'credit') {
-        $ins = new WalletTransfer();
+        $ins = new WalletTransfer;
         $ins->memberid = $memberid;
         $ins->walletType = $walletType;
         $ins->credit = $amount;
@@ -320,5 +329,164 @@ function getDeductionRate($type)
     } elseif ($type == 'break') {
         $rate = $ded->break;
     }
+
     return $rate;
+}
+
+function getLevelEligibility(MemberDetail $member): array
+{
+    // $planCutoffDate = '2027-01-01 00:00:00';
+    // $oldUser20DayEnd = '2027-01-20 23:59:59';
+    $planCutoffDate = '2026-12-10 00:00:00';
+    $oldUser20DayEnd = '2027-12-30 23:59:59';
+
+    $activationDate = getMemberActivationDate($member);
+    $isOldUser = $activationDate < $planCutoffDate;
+
+    if ($isOldUser) {
+        $directs20 = getDirectFirstLendingsInWindow(
+            $member->memberid,
+            $planCutoffDate,
+            $oldUser20DayEnd
+        )->count();
+
+        return [
+            'max_level' => ($directs20 >= 2) ? 30 : 20,
+            'can_receive_level_income' => ($member->pdownline >= 2),
+        ];
+    }
+
+    $window20End = Carbon::parse($activationDate)->addDays(20)->format('Y-m-d H:i:s');
+    $directs20 = getDirectFirstLendingsInWindow(
+        $member->memberid,
+        $activationDate,
+        $window20End
+    )->count();
+
+    if ($directs20 >= 2) {
+        return [
+            'max_level' => 30,
+            'can_receive_level_income' => ($member->pdownline >= 2),
+        ];
+    }
+
+    return [
+        'max_level' => 20,
+        'can_receive_level_income' => false,
+    ];
+}
+
+function pinnacleReferralIncome($sponsorid)
+{
+    if ($sponsorid == 'Root' || empty($sponsorid)) {
+        return;
+    }
+
+    $sponsor = MemberDetail::where('memberid', $sponsorid)->first();
+    if (! $sponsor || $sponsor->status != 'Active') {
+        return;
+    }
+
+    $hasHigherPlan = LendingDetail::where('memberid', $sponsorid)
+        ->whereIn('plan', ['Core', 'Lime', 'Droid'])
+        ->exists();
+
+    $cycle1Required = $hasHigherPlan ? 4 : 5;
+    $nextCycleRequired = $hasHigherPlan ? 2 : 3;
+
+    if ($sponsor->pdownline < $cycle1Required) {
+        return;
+    }
+
+    // $planCutoffDate = '2027-01-01 00:00:00';
+    // $oldUser30DayEnd = '2027-01-30 23:59:59';
+    $planCutoffDate = '2026-12-10 00:00:00';
+    $oldUser30DayEnd = '2027-01-09 23:59:59';
+
+    $today = date('Y-m-d H:i:s');
+    $actDate = getMemberActivationDate($sponsor);
+
+    $cycle = 1;
+    if ($actDate < $planCutoffDate) {
+        $cycleStart = $planCutoffDate;
+    } else {
+        $cycleStart = $actDate;
+    }
+
+    while ($today >= $cycleStart) {
+        if ($cycle == 1) {
+            if ($actDate < $planCutoffDate) {
+                $windowEnd = $oldUser30DayEnd;
+            } else {
+                $windowEnd = date('Y-m-d H:i:s', strtotime($cycleStart.' +30 days'));
+            }
+            $requiredDirects = $cycle1Required;
+        } else {
+            $windowEnd = date('Y-m-d H:i:s', strtotime($cycleStart.' +30 days'));
+            $requiredDirects = $nextCycleRequired;
+        }
+
+        $directs = getDirectFirstLendingsInWindow($sponsorid, $cycleStart, $windowEnd);
+        if ($directs->count() < $requiredDirects) {
+            break;
+        }
+
+        $eligibilityIds = $directs->take($requiredDirects)->pluck('memberid')->toArray();
+        $qualifiedAt = $directs[$requiredDirects - 1]->created_at;
+
+        $maxInstallment = PinnacleMonthlyIncome::where([
+            ['memberid', $sponsorid],
+            ['cycle', $cycle],
+        ])->max('installment') ?? 0;
+
+        $lastToDate = null;
+        if ($maxInstallment >= 12) {
+            $lastToDate = PinnacleMonthlyIncome::where([
+                ['memberid', $sponsorid],
+                ['cycle', $cycle],
+                ['installment', 12],
+            ])->value('to_date');
+        }
+
+        $referralEnd = $lastToDate ?: $today;
+        $referralDirects = getDirectFirstLendingsInWindow($sponsorid, $qualifiedAt, $referralEnd)
+            ->whereNotIn('memberid', $eligibilityIds);
+
+        foreach ($referralDirects as $dir) {
+            $checkRef = PinnacleReferralIncome::where([
+                ['memberid', $sponsorid],
+                ['direct_memberid', $dir->memberid],
+                ['cycle', $cycle],
+            ])->count();
+
+            if ($checkRef == 0) {
+                $amount = $dir->amount / 100 * 5;
+                if ($amount > 0) {
+                    $insert = new PinnacleReferralIncome;
+                    $insert->memberid = $sponsorid;
+                    $insert->direct_memberid = $dir->memberid;
+                    $insert->cycle = $cycle;
+                    $insert->package_amount = $dir->amount;
+                    $insert->rate = 5;
+                    $insert->amount = $amount;
+                    $insert->status = 'Paid';
+                    $insert->save();
+
+                    $qry = MemberDetail::where('memberid', $sponsorid)->first();
+                    $lending_wallet = $qry->lending_wallet;
+                    $qry->lending_wallet += $amount;
+                    $qry->save();
+
+                    walletTransfer($sponsorid, $amount, 'debit', $lending_wallet, 'Pinnacle Referral Income', 'Pinnacle Cycle '.$cycle.' Referral Income Added into lending wallet. Payment Id-'.$insert->id);
+                }
+            }
+        }
+
+        if ($maxInstallment < 12) {
+            break;
+        }
+
+        $cycleStart = date('Y-m-01 00:00:00', strtotime($lastToDate.' +1 day'));
+        $cycle += 1;
+    }
 }

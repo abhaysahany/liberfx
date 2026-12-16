@@ -1,22 +1,23 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\MemberDetailController;
-use App\Http\Controllers\TerminalController;
 use App\Http\Controllers\ActivationController;
+use App\Http\Controllers\Admin\ManualWithdrawalHistoryController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChartController;
 use App\Http\Controllers\CopyController;
 use App\Http\Controllers\CourseController;
-use App\Http\Controllers\Admin\ManualWithdrawalHistoryController;
 use App\Http\Controllers\FrontendController;
-use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\FundController;
+use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\LendingController;
+use App\Http\Controllers\MemberDetailController;
+use App\Http\Controllers\NewTradeController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\TempController;
+use App\Http\Controllers\TerminalController;
 use App\Http\Controllers\TradeWalletController;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,14 +38,12 @@ Route::get('/contact', [FrontendController::class, 'contact']);
 Route::get('/terms-&-condition', [FrontendController::class, 'termsCondition']);
 Route::get('/privacy-policy', [FrontendController::class, 'privacyPolicy']);
 
-
 Route::get('/history', [ChartController::class, 'getUDFdata']);
 Route::get('/config', [ChartController::class, 'configSet']);
 Route::get('/time', [ChartController::class, 'getTime']);
 Route::get('/symbols', [ChartController::class, 'getSymbol']);
 Route::get('/symbol_info', [ChartController::class, 'getSymbolInfo']);
 Route::get('/search', [ChartController::class, 'searchSymbol']);
-
 
 Route::get('/member', [MemberDetailController::class, 'index']);
 Route::get('/member/register/{id}', [MemberDetailController::class, 'signup']);
@@ -56,7 +55,6 @@ Route::post('/getMember', [MemberDetailController::class, 'getMember']);
 Route::get('/forget-password', [MemberDetailController::class, 'forgetPassword']);
 Route::post('/retrivePassword', [MemberDetailController::class, 'retrivePassword'])->name('retrivePassword');
 
-
 Route::get('/admin', [AdminController::class, 'index']);
 Route::post('adminLogin', [AdminController::class, 'authenticate'])->name('adminLogin');
 Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
@@ -66,12 +64,12 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     Route::post('/dashMsg', [AdminController::class, 'dashMsg'])->name('dashMsg');
     Route::get('/dash-messages/delete/{id}', [AdminController::class, 'dashMsgDelete']);
 
-     //Dash Videoes
+    // Dash Videoes
     Route::get('/dash-videos', [AdminController::class, 'dashVideos']);
     Route::post('/uploadDashVid', [AdminController::class, 'uploadDashVid'])->name('uploadDashVid');
     Route::get('/dash-video/status-change/{id}', [AdminController::class, 'dashVidStatusChange']);
     Route::get('/dash-video/delete/{id}', [AdminController::class, 'dashVidDelete']);
-    
+
     Route::get('/member-details', [AdminController::class, 'details']);
     Route::get('/member-security', [AdminController::class, 'security']);
     Route::get('/member-investment', [AdminController::class, 'meminvestment']);
@@ -105,7 +103,6 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     Route::get('/fake-light-level-income/details/{id}', [AdminController::class, 'fakeLightLevelIncomeDetails']);
     Route::get('/fake-light-level-income/edit/{id}', [AdminController::class, 'fakeLightLevelIncomeEdit']);
     Route::post('/updateFakeLightLevelIncome', [AdminController::class, 'updateFakeLightLevelIncome'])->name('updateFakeLightLevelIncome');
-
 
     // Member KYC Management
     Route::get('/new-kyc-requests', [AdminController::class, 'kycRequests']);
@@ -143,10 +140,10 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     Route::get('/accept-request/{id}', [FundController::class, 'acceptReq']);
     Route::get('/reject-request/{id}', [FundController::class, 'rejectReq']);
 
-    //Lending Section
+    // Lending Section
     // Route::get('/lending/break-request', [AdminController::class, 'breakData']);
     // Route::get('/lending/break-details', [AdminController::class, 'breakDetail']);
-    
+
     Route::get('/lending/micro-lendings', [AdminController::class, 'MicroLendings']);
     Route::get('/lending/core-lendings', [AdminController::class, 'CoreLendings']);
     Route::get('/lending/lime-lendings', [AdminController::class, 'LimeLendings']);
@@ -161,14 +158,14 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     // Route::get('/investment-break/teto/{id}', [AdminController::class, 'tetoAdminbreak']);
     // Route::post('renoBrokenAdmin', [AdminController::class, 'renoBrokenAdmin'])->name('renoBrokenAdmin');
     // Route::post('tetoBrokenAdmin', [AdminController::class, 'tetoBrokenAdmin'])->name('tetoBrokenAdmin');
-    
+
     Route::get('/break/accept/{id}', [AdminController::class, 'bAccept']);
     Route::get('/break/cancel/{id}', [AdminController::class, 'bCancel']);
-    
+
     // Admin force break lending
     Route::get('/lending/force-break/{id}', [AdminController::class, 'forceBreakLendingAdmin'])->name('forceBreakLendingAdmin');
 
-    //Copy Trade 
+    // Copy Trade
     Route::get('/create-trade', [CopyController::class, 'createTrade']);
     Route::get('/trading-detail', [CopyController::class, 'tradingDetail']);
     Route::get('/weekly-detail', [CopyController::class, 'weeklyDetail']);
@@ -183,33 +180,35 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     Route::get('/slip-history', [CopyController::class, 'slipHistory']);
     Route::get('/accept-pay-slip/{id}', [CopyController::class, 'acceptPaySlip']);
 
-    //Course Detail
+    // Course Detail
     Route::get('/course/all-courses', [AdminController::class, 'allCourses']);
     Route::get('/course/edit-course/{id}', [AdminController::class, 'editCourse']);
     Route::post('editCourseData', [AdminController::class, 'editCourseData'])->name('editCourseData');
     Route::get('/course/course-detail', [AdminController::class, 'courseDetail']);
 
-    //Income Section
+    // Income Section
     // Route::get('/income/roi-incomes', [AdminController::class, 'roiIncomes']);
     Route::get('/income/level-incomes', [AdminController::class, 'levelIn']);
     Route::get('/income/reward-incomes', [AdminController::class, 'rewardIn']);
     Route::get('/income/lending-incomes', [AdminController::class, 'lendingIn']);
     Route::get('/income/light-level-incomes', [AdminController::class, 'lightLevelIncomes']);
+    Route::get('/income/pinnacle-referral-incomes', [AdminController::class, 'pinnacleReferralIncomes']);
+    Route::get('/income/pinnacle-monthly-incomes', [AdminController::class, 'pinnacleMonthlyIncomes']);
 
-    //Level Stat
+    // Level Stat
     Route::get('/level-stats', [AdminController::class, 'levelStat']);
     Route::post('levelStats', [AdminController::class, 'levelStats'])->name('levelStats');
     Route::get('/edit-level-stat/{id}', [AdminController::class, 'LevelStatEdit']);
 
-    //Rank Ratio
+    // Rank Ratio
     Route::get('/rank-ratios', [AdminController::class, 'rankRatio']);
     Route::post('rankRatios', [AdminController::class, 'rankRatios'])->name('rankRatios');
 
-    //Rank Ratio
+    // Rank Ratio
     Route::get('/deduction', [AdminController::class, 'deduction']);
     Route::post('dedtion', [AdminController::class, 'dedtion'])->name('dedtion');
 
-    //Payment Management
+    // Payment Management
     Route::get('/new-withdrawal-request', [AdminController::class, 'withdrawals']);
     Route::get('/cancelled-request', [AdminController::class, 'cancelledRequest']);
     Route::get('/payment-history', [AdminController::class, 'paymentHistory']);
@@ -223,31 +222,31 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     Route::get('/withdrawal/accept/{id}', [AdminController::class, 'wAccept']);
     Route::get('/withdrawal/cancel-page/{id}', [AdminController::class, 'wCancelPage']);
     Route::post('/withdrawalCancel', [AdminController::class, 'withdrawalCancel'])->name('withdrawalCancel');
-    //Route::get('/withdrawal/cancel/{id}', [AdminController::class, 'wCancel']);
+    // Route::get('/withdrawal/cancel/{id}', [AdminController::class, 'wCancel']);
 
-    //Achievers Images Section//
+    // Achievers Images Section//
     Route::get('/welcome-images', [AdminController::class, 'welcomeImages']);
     Route::post('/acheivImage', [AdminController::class, 'welImage'])->name('acheivImage');
     Route::get('/achv-image/delete/{id}', [AdminController::class, 'welcomeImagesDelete']);
 
-    //News Section
+    // News Section
     Route::get('/send-news', [AdminController::class, 'sendNews']);
     Route::post('/insertNews', [AdminController::class, 'insertNews'])->name('insertNews');
     Route::get('/news/edit/{id}', [AdminController::class, 'newsEdit']);
     Route::post('updateNews', [AdminController::class, 'updateNews'])->name('updateNews');
     Route::get('/news/delete/{id}', [AdminController::class, 'newsDelete']);
 
-    //profile admin
+    // profile admin
     Route::get('/change-password', [AdminController::class, 'changePass']);
     Route::get('/change-email', [AdminController::class, 'chngEmail']);
     Route::post('/changePassword', [AdminController::class, 'change'])->name('changePassword');
     Route::post('/changeEmail', [AdminController::class, 'changeEmail'])->name('changeEmail');
 
-    //Custom Mail
+    // Custom Mail
     Route::get('/send-mails', [AdminController::class, 'sendMails']);
     Route::post('/InsertMail', [AdminController::class, 'InsertMail'])->name('InsertMail');
 
-    //support ticket sections
+    // support ticket sections
     Route::get('/support/new-support-ticket', [SupportController::class, 'newSupport']);
     Route::get('/support/open-support-ticket', [SupportController::class, 'openSupport']);
     Route::get('/support/close-support-ticket', [SupportController::class, 'closeSupport']);
@@ -258,7 +257,6 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
     Route::post('/support/edit-ticket-message', [SupportController::class, 'editTicketMessage'])->name('editTicketMessage');
 });
 
-
 Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
 
     Route::get('/dashboard', [MemberDetailController::class, 'dashboard']);
@@ -267,22 +265,27 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::get('/logout', [MemberDetailController::class, 'logout']);
     Route::get('/delete-session/{model}', [MemberDetailController::class, 'deleteModel']);
 
-    //trade routes
+    // trade routes
     Route::get('/exchange-type', [TerminalController::class, 'exchangeType']);
+    Route::get('/prime-yield', [MemberDetailController::class, 'primeYield']);
+    Route::get('/pinnacle-programme', [MemberDetailController::class, 'pinnacleProgramme']);
     Route::get('/exchange/{type}/{token}', [TerminalController::class, 'exchange']);
     Route::get('/assets', [TerminalController::class, 'assets']);
     Route::post('placeLimitOrder', [TerminalController::class, 'placeLimitOrder'])->name('placeLimitOrder');
-    Route::post('placeMarketOrder', [TerminalController::class, 'placeMarketOrder'])->name('placeMarketOrder');
+    Route::post('placeMarketOrder', [NewTradeController::class, 'placeMarketOrder'])->name('placeMarketOrder');
     Route::post('sellLimitOrder', [TerminalController::class, 'sellLimitOrder'])->name('sellLimitOrder');
-    Route::post('sellMarketOrder', [TerminalController::class, 'sellMarketOrder'])->name('sellMarketOrder');
+    Route::post('sellMarketOrder', [NewTradeController::class, 'sellMarketOrder'])->name('sellMarketOrder');
+    Route::get('/close-order/{id}', [NewTradeController::class, 'closeOrder']);
+    Route::get('/order-profit-loss-live', [NewTradeController::class, 'liveProfitLoss']);
+    Route::get('/live-market-price', [NewTradeController::class, 'liveMarketPrice']);
 
-    //orders View routes
+    // orders View routes
     Route::get('/orders', [MemberDetailController::class, 'orders']);
 
-    //News
+    // News
     Route::get('/news', [MemberDetailController::class, 'showNews']);
 
-    //Profile Section
+    // Profile Section
     Route::get('/profile', [MemberDetailController::class, 'profile']);
     Route::get('/security', [MemberDetailController::class, 'security']);
     Route::get('/kyc-details', [MemberDetailController::class, 'kycdetails']);
@@ -300,7 +303,7 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::get('/profile/mt4-details', [MemberDetailController::class, 'mt4Details']);
     Route::post('mt4Reg', [MemberDetailController::class, 'mt4Reg'])->name('mt4Reg');
 
-    //Wallet Section
+    // Wallet Section
     Route::get('/wallet', [MemberDetailController::class, 'wallet']);
     Route::get('/automatic-funds', [MemberDetailController::class, 'automaticFunds']);
     Route::get('/add-funds', [MemberDetailController::class, 'addfunds']);
@@ -310,13 +313,13 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::get('/wallet/wallet-details', [FundController::class, 'walletTransfer']);
     Route::post('/instantFunds', [FundController::class, 'instantFunds'])->name('instantFunds');
 
-    //wallet to p2p transfer
+    // wallet to p2p transfer
     Route::get('/wallet/wallet-to-p2p', [FundController::class, 'walletToP2P']);
     Route::post('walletOtpVerify', [FundController::class, 'walletOtpVerify'])->name('walletOtpVerify');
     Route::post('walletP2pOtpVerify', [FundController::class, 'walletP2pOtpVerify'])->name('walletP2pOtpVerify');
     Route::post('walletP2pTransfer', [FundController::class, 'walletP2pTransfer'])->name('walletP2pTransfer');
 
-    //wallet to p2p transfer
+    // wallet to p2p transfer
     Route::get('/wallet/wallet-to-exchange', [FundController::class, 'walletToExchange']);
     Route::post('walletExchangeTransfer', [FundController::class, 'walletExchangeTransfer'])->name('walletExchangeTransfer');
     Route::post('walletExngOtpVerify', [FundController::class, 'walletExngOtpVerify'])->name('walletExngOtpVerify');
@@ -332,14 +335,14 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     // Route::get('/payment-cancel-trade/{orderid}', [TradeWalletController::class, 'payTradeCancel']);
     // Route::get('/wallet/trade-wallet-details', [TradeWalletController::class, 'walletTradeTransfer']);
 
-    //Course route
+    // Course route
     Route::get('/voxa-course', [CourseController::class, 'voxaCourse']);
     Route::get('/course-buy/{cid}', [CourseController::class, 'courseBuy']);
     Route::post('buyCourse', [CourseController::class, 'buyCourse'])->name('buyCourse');
     Route::get('/product-otp-send/{course_name}/{price}', [CourseController::class, 'productOtpSend']);
     Route::get('/course-history', [CourseController::class, 'courseHistory']);
 
-    //Copy trading route
+    // Copy trading route
     Route::get('/account-details', [MemberDetailController::class, 'accountDetails']);
     Route::post('insertAccount', [MemberDetailController::class, 'insertAccount'])->name('insertAccount');
     Route::get('/trading-details', [MemberDetailController::class, 'tradingDetails']);
@@ -348,7 +351,7 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::get('/pay-now/{id}', [CopyController::class, 'copyNowPage']);
     Route::post('payCopyPayment', [CopyController::class, 'payCopyPayment'])->name('payCopyPayment');
 
-    //lending section
+    // lending section
     Route::get('/lending', [LendingController::class, 'lending']);
     Route::get('/lending-details', [LendingController::class, 'lendingDetails']);
     Route::post('MicroLending', [LendingController::class, 'MicroLending'])->name('MicroLending');
@@ -360,13 +363,13 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::post('LendingBroken', [LendingController::class, 'LendingBroken'])->name('LendingBroken');
     Route::get('break-otp-send/{memberid}', [LendingController::class, 'breakOtpSend']);
 
-    //member lending section
+    // member lending section
     Route::get('/member-lending', [LendingController::class, 'memlending']);
     Route::post('memCoreLending', [LendingController::class, 'memCoreLending'])->name('memCoreLending');
     Route::post('memLimeLending', [LendingController::class, 'memLimeLending'])->name('memLimeLending');
     Route::post('memDroidLending', [LendingController::class, 'memDroidLending'])->name('memDroidLending');
 
-    //withdrawal route
+    // withdrawal route
     Route::post('initiate-withdrawal', [FundController::class, 'withdrawal'])->name('initiate-withdrawal');
     Route::post('initiate-withdrawal-trx', [FundController::class, 'withdrawalTrx'])->name('initiate-withdrawal-trx');
     Route::post('initiate-withdrawal-btc', [FundController::class, 'withdrawalBtc'])->name('initiate-withdrawal-btc');
@@ -377,6 +380,8 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     // Route::get('/income/roi-incomes', [IncomeController::class, 'roiIncomes']);
     Route::get('/income/reward-incomes', [IncomeController::class, 'rewardIncomes']);
     Route::get('/income/light-lev-incomes', [IncomeController::class, 'lightLevIncomes']);
+    Route::get('/income/pinnacle-referral-incomes', [IncomeController::class, 'pinnacleReferralIncomes']);
+    Route::get('/income/pinnacle-monthly-incomes', [IncomeController::class, 'pinnacleMonthlyIncomes']);
     Route::get('/income/lending-incomes', [LendingController::class, 'lendingIncomes']);
     Route::get('/income/monthly-invest', [LendingController::class, 'monthlyInvest']);
 
@@ -390,14 +395,14 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::post('upgradeUser', [ActivationController::class, 'upgradeUser'])->name('upgradeUser');
     Route::post('memberActivate', [ActivationController::class, 'memberActivate'])->name('memberActivate');
 
-    //Geneology Section
+    // Geneology Section
     Route::get('/team/geneology', [MemberDetailController::class, 'geneology']);
     Route::get('/team/view-geneology/{id}', [MemberDetailController::class, 'ViewGeneology']);
     Route::get('/direct-team', [MemberDetailController::class, 'directteam']);
     Route::get('/level-details', [MemberDetailController::class, 'leveldetails']);
     Route::get('/level-members-details/{level}', [MemberDetailController::class, 'lelMemDetails']);
 
-    //p2p wallet
+    // p2p wallet
     Route::get('/p2p-wallet', [FundController::class, 'p2pwallet']);
     Route::get('/p2p-to-exchange', [FundController::class, 'p2pToExchange']);
     // Route::get('/p2p/fund-transfer', [FundController::class, 'fundTransfer']);
@@ -405,7 +410,7 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::post('fundExngTrans', [FundController::class, 'fundExngTrans'])->name('fundExngTrans');
     Route::get('/p2p-history', [FundController::class, 'p2pHistory']);
 
-    //Exchange Wallet
+    // Exchange Wallet
     Route::get('/exc/exchange-wallet', [TerminalController::class, 'excWallet']);
     Route::post('excTransfer', [TerminalController::class, 'excTransfer'])->name('excTransfer');
     Route::get('/exc/exchange-history', [TerminalController::class, 'excHistory']);
@@ -416,8 +421,8 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::post('/createTicket', [SupportController::class, 'createTicket'])->name('createTicket');
     Route::post('/MbReplyTicket', [SupportController::class, 'MbReplyTicket'])->name('MbReplyTicket');
 
-    //trade routes
-    //Route::get('/exchange/{token}', [TerminalController::class, 'exchange']);
+    // trade routes
+    // Route::get('/exchange/{token}', [TerminalController::class, 'exchange']);
     Route::get('/market', [MemberDetailController::class, 'market']);
 
     Route::post('getExchangeData', [ChartController::class, 'getExchangeData'])->name('getExchangeData');
@@ -425,9 +430,10 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
 
 // Route::get('/copyTrade15GenProfit', [TempController::class, 'copyTrade15GenProfit']);
 
-// Route::get('/monthlyReturn', [TempController::class, 'monthlyReturn']);
-// Route::get('/lendingIncome', [TempController::class, 'lendingIncome']);
-// Route::get('/LevelIncome', [TempController::class, 'LevelIncome']);
+Route::get('/monthlyReturn', [TempController::class, 'monthlyReturn']);
+Route::get('/lendingIncome', [TempController::class, 'lendingIncome']);
+Route::get('/LevelIncome', [TempController::class, 'LevelIncome']);
+Route::get('/pinnacleIncomeDis', [TempController::class, 'pinnacleIncomeDis']);
 // Route::get('/renewLendingDetail', [TempController::class, 'renewLendingDetail']);
 
 // Route::get('/llstatusGen', [TempController::class, 'llstatusGen']);
@@ -435,33 +441,12 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
 
 // Route::get('/courseRoiDis', [TempController::class, 'courseRoiDis']);
 
-// Route::get('/rewardRankGeneration', [TempController::class, 'rewardRankGeneration']);
-// Route::get('/rewardIncomeIssue', [TempController::class, 'rewardIncomeIssue']);
-
+Route::get('/rewardRankGeneration', [TempController::class, 'rewardRankGeneration']);
+Route::get('/rewardIncomeIssue', [TempController::class, 'rewardIncomeIssue']);
 
 // Route::get('/check', [TempController::class, 'check']);
 
 Route::get('/temp', function () {
-    // $result['name'] = 'ronak';
-    // $result['memberid'] = 'LFX123456';
-    // $result['password'] = '20060706';
-
-    // $name = 'ronak';
-    // $memberid = 'LFX123456';
-    // $password = '20060706';
-    // if ($email != '') {
-    //     $mailData = [
-    //         'name' => $name,
-    //         'memberid' => $memberid,
-    //         'password' => $password,
-    //         'email' => $email,
-    //     ];
-    //     $user['to'] = $email;
-    //     Mail::send('member.mails.forget-password-mail', $mailData, function ($message) use ($user) {
-
-    //         $message->to($user['to']);
-    //         $message->subject('Liberfx KYC Mail');
-    //     });
-    // }
-    // return view('member.mails.forget-password-mail')->with($result);
+    $coin_token = 'AVAXUSDT';
+    echo getMarketPrice($coin_token);
 });
