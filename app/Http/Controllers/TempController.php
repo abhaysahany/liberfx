@@ -249,8 +249,8 @@ class TempController extends Controller
                         break;
                     }
 
-                    $direct3 = $directs[2];
-                    $direct4 = $directs[3];
+                    $pinnacleDirects = [$directs[0], $directs[1]];
+                    $qualifiedAt = $directs[3]->created_at;
                 } else {
                     $windowEnd = date('Y-m-d H:i:s', strtotime($cycleStart.' +30 days'));
 
@@ -259,8 +259,8 @@ class TempController extends Controller
                         break;
                     }
 
-                    $direct3 = $directs[0];
-                    $direct4 = $directs[1];
+                    $pinnacleDirects = [$directs[0], $directs[1]];
+                    $qualifiedAt = $directs[1]->created_at;
                 }
 
                 $maxInstallment = PinnacleMonthlyIncome::where([
@@ -281,12 +281,10 @@ class TempController extends Controller
                     continue;
                 }
 
-                $qualifiedAt = $direct4->created_at;
                 if ($toDate < $qualifiedAt) {
                     break;
                 }
 
-                $pinnacleDirects = [$direct3, $direct4];
                 $installment = $maxInstallment + 1;
 
                 foreach ($pinnacleDirects as $dir) {

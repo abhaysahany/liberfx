@@ -317,6 +317,7 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
     Route::get('/wallet/wallet-to-p2p', [FundController::class, 'walletToP2P']);
     Route::post('walletOtpVerify', [FundController::class, 'walletOtpVerify'])->name('walletOtpVerify');
     Route::post('walletP2pOtpVerify', [FundController::class, 'walletP2pOtpVerify'])->name('walletP2pOtpVerify');
+    Route::post('walletP2pOtpResend', [FundController::class, 'walletP2pOtpResend'])->name('walletP2pOtpResend');
     Route::post('walletP2pTransfer', [FundController::class, 'walletP2pTransfer'])->name('walletP2pTransfer');
 
     // wallet to p2p transfer
