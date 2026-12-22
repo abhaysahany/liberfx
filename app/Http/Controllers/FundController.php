@@ -1091,6 +1091,46 @@ class FundController extends Controller
         }
     }
 
+    public function walletP2pOtpResend(Request $request)
+    {
+        if (! $request->session()->has('p2p_wallet_otp') || ! $request->session()->has('memberid')) {
+            session()->flash('failedMsg', 'OTP session expired. Please initiate transfer again.');
+
+            return redirect()->back();
+        }
+
+        $memberid = $request->session()->get('memberid');
+        $var = MemberDetail::where('memberid', $memberid)->first();
+        if (! $var) {
+            session()->forget('p2p_wallet_otp');
+            session()->flash('failedMsg', 'Member not found. Please try again.');
+
+            return redirect()->back();
+        }
+
+        $otp = rand(100000, 999999);
+        $request->session()->put('p2p_wallet_otp', $otp);
+
+        if ($var->email != '') {
+            $mailData = [
+                'name' => $var->first_name.' '.$var->last_name,
+                'email' => $var->email,
+                'memberid' => $memberid,
+                'otp' => $otp,
+                'type' => 'P2P Transfer',
+            ];
+            $user['to'] = $var->email;
+            Mail::send('member.mails.otp-mail', $mailData, function ($message) use ($user) {
+                $message->to($user['to']);
+                $message->subject('Liberfx P2P Transfer OTP');
+            });
+        }
+
+        session()->flash('successMsg', 'OTP has been resent to your email id');
+
+        return redirect()->back();
+    }
+
     public function walletP2pOtpVerify(Request $request)
     {
         $request->validate([

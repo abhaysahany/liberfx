@@ -100,11 +100,16 @@
                                             <small class="text-warning"> Enter One Time Password (OTP) receied on your
                                                 registered email</small>
                                         </div>
-                                        <div class="mb-3">
-
-                                            <button class="btn btn-primary btn-rounded  btn-block mt-3 float-end">Verify
+                                        <div class="mb-3 d-flex justify-content-end gap-2 mt-3">
+                                            <button type="submit" form="resendOtpForm"
+                                                class="btn btn-outline-info btn-rounded">Resend OTP</button>
+                                            <button type="submit" class="btn btn-primary btn-rounded">Verify
                                                 OTP</button>
                                         </div>
+                                    </form>
+                                    <form id="resendOtpForm" action="{{ route('walletP2pOtpResend') }}" method="post"
+                                        class="d-none">
+                                        @csrf
                                     </form>
 
                                 </div>
